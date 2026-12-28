@@ -7,6 +7,8 @@ interface Props {
   description: string;
   image?: string;
   noindex?: boolean;
+  /** Matches the single main region supplied by the page in the default slot. */
+  mainId?: string;
 }
 
 const {
@@ -14,6 +16,7 @@ const {
   description,
   image = "/og/lionsun-default.jpg",
   noindex = false,
+  mainId = "main-content",
 } = Astro.props;
 
 const canonicalURL = Astro.site
@@ -97,9 +100,39 @@ const canonicalURL = Astro.site
       name="twitter:image"
       content={image}
     />
+    <slot name="head" />
   </head>
 
-  <body>
+  <body id="page-top">
+    <a class="skip-link" href={`#${mainId}`}>Saltar al contenido principal</a>
     <slot />
   </body>
 </html>
+
+<style>
+  .skip-link {
+    position: fixed;
+    inset-block-start: var(--space-2);
+    inset-inline-start: var(--space-4);
+    z-index: 100;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-size);
+    max-inline-size: calc(100% - 2 * var(--space-4));
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-photo);
+    color: var(--color-brand-deep);
+    background: var(--color-white);
+    font-family: var(--font-body);
+    font-size: var(--text-button);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--text-button--line-height);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    transform: translateY(calc(-100% - var(--space-4)));
+  }
+
+  .skip-link:focus {
+    transform: none;
+  }
+</style>

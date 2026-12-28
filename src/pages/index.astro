@@ -15,10 +15,12 @@ import Footer from "@/components/common/Footer.astro";
   title="LIONSUN | Medias para mayoristas y venta directa"
   description="Fabricamos y distribuimos medias para varón, dama y niños. Venta por mayor y menor con atención directa y envíos a todo el Perú."
 >
-  <AnnouncementBar />
+  <div data-navigation-announcement>
+    <AnnouncementBar />
+  </div>
   <Header />
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <Hero />
     <CategorySection />
     <ProductSection />

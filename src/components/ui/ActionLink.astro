@@ -1,0 +1,153 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"a">, "href" | "class" | "children" | "aria-label"> {
+  href: string;
+  label: string;
+  variant?: "primary" | "secondary" | "editorial";
+  tone?: "light" | "dark";
+  class?: string;
+}
+
+const {
+  href,
+  label,
+  variant = "primary",
+  tone = "light",
+  class: className,
+  target,
+  rel,
+  ...attributes
+} = Astro.props;
+
+if (!href.trim() || !label.trim()) {
+  throw new Error("ActionLink requires a destination and a non-empty label.");
+}
+
+const safeRel = target === "_blank"
+  ? [...new Set([...(rel?.split(/\s+/).filter(Boolean) ?? []), "noopener", "noreferrer"])].join(" ")
+  : rel;
+---
+
+<a
+  {...attributes}
+  href={href}
+  target={target}
+  rel={safeRel}
+  aria-label={label}
+  class:list={["action-link", `action-link--${variant}`, `action-link--${tone}`, className]}
+>
+  <span class="action-link__label">{label}</span>
+  {Astro.slots.has("icon") && (
+    <span class="action-link__icon" aria-hidden="true"><slot name="icon" /></span>
+  )}
+</a>
+
+<style>
+  .action-link {
+    --action-background: var(--color-brand);
+    --action-foreground: var(--color-white);
+    --action-border: var(--color-brand);
+    --action-hover-background: var(--color-brand-deep);
+    --action-hover-foreground: var(--color-white);
+    --action-hover-border: var(--color-brand-deep);
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-inline-size: var(--target-size);
+    min-block-size: var(--target-size);
+    max-inline-size: 100%;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--action-border);
+    border-radius: var(--radius-photo);
+    color: var(--action-foreground);
+    background: var(--action-background);
+    font-family: var(--font-body);
+    font-size: var(--text-button);
+    font-weight: var(--text-button--font-weight);
+    line-height: var(--text-button--line-height);
+    text-align: center;
+    text-decoration: none;
+    transition-property: color, background-color, border-color;
+    transition-duration: var(--transition-duration-micro);
+    transition-timing-function: var(--ease-standard);
+  }
+
+  .action-link--secondary {
+    --action-background: transparent;
+    --action-foreground: var(--color-brand);
+    --action-border: var(--color-brand);
+    --action-hover-background: var(--color-canvas);
+    --action-hover-foreground: var(--color-brand-deep);
+  }
+
+  .action-link--editorial {
+    --action-background: transparent;
+    --action-foreground: var(--color-brand);
+    --action-border: transparent;
+    --action-hover-background: transparent;
+    --action-hover-foreground: var(--color-brand-deep);
+    --action-hover-border: transparent;
+    padding-inline: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .action-link--dark {
+    --action-background: var(--color-white);
+    --action-foreground: var(--color-ink);
+    --action-border: var(--color-white);
+    --action-hover-background: var(--color-canvas);
+    --action-hover-foreground: var(--color-ink);
+    --action-hover-border: var(--color-canvas);
+  }
+
+  .action-link--dark.action-link--secondary {
+    --action-background: transparent;
+    --action-foreground: var(--color-white);
+    --action-border: var(--color-white);
+    --action-hover-background: color-mix(in srgb, var(--color-white) 12%, transparent);
+    --action-hover-foreground: var(--color-white);
+    --action-hover-border: var(--color-white);
+  }
+
+  .action-link--dark.action-link--editorial {
+    --action-background: transparent;
+    --action-foreground: var(--color-accent-light);
+    --action-border: transparent;
+    --action-hover-background: transparent;
+    --action-hover-foreground: var(--color-white);
+    --action-hover-border: transparent;
+  }
+
+  .action-link__label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .action-link__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .action-link__icon :global(svg) {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .action-link:hover {
+      color: var(--action-hover-foreground);
+      background-color: var(--action-hover-background);
+      border-color: var(--action-hover-border);
+    }
+  }
+
+  .action-link:active {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.2em;
+  }
+</style>

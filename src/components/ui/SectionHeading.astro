@@ -1,0 +1,70 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  eyebrow?: string;
+  description?: string;
+  level?: 2 | 3;
+  tone?: "light" | "dark";
+  class?: string;
+}
+
+const {
+  id,
+  title,
+  eyebrow,
+  description,
+  level = 2,
+  tone = "light",
+  class: className,
+} = Astro.props;
+
+if (!id.trim() || !title.trim()) {
+  throw new Error("SectionHeading requires an identifier and a non-empty title.");
+}
+
+const Heading = level === 3 ? "h3" : "h2";
+---
+
+<div class:list={["section-heading", className]} data-tone={tone}>
+  {eyebrow && <p class="section-heading__eyebrow text-eyebrow">{eyebrow}</p>}
+  <Heading id={id} class="section-heading__title text-section">{title}</Heading>
+  {description && <p class="section-heading__description text-body">{description}</p>}
+</div>
+
+<style>
+  .section-heading {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+  }
+
+  .section-heading__eyebrow,
+  .section-heading__title,
+  .section-heading__description {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .section-heading__eyebrow {
+    color: var(--color-brand);
+    text-transform: uppercase;
+  }
+
+  .section-heading__title {
+    color: var(--color-ink);
+  }
+
+  .section-heading__description {
+    color: var(--color-muted);
+  }
+
+  .section-heading[data-tone="dark"] .section-heading__eyebrow {
+    color: var(--color-accent-light);
+  }
+
+  .section-heading[data-tone="dark"] .section-heading__title,
+  .section-heading[data-tone="dark"] .section-heading__description {
+    color: var(--color-white);
+  }
+</style>

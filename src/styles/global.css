@@ -1,174 +1,233 @@
-@import "tailwindcss";
+/* Only application sources generate utilities; private documents are not sources. */
+@import "tailwindcss" source(none);
+@import "@fontsource-variable/montserrat/wght-italic.css";
+@source "../";
 
-/* =========================================
-   LIONSUN — Design System
-========================================= */
+/* F04: canonical V2 tokens. Static keeps unused tokens available to later blocks. */
+@theme static {
+  --color-brand: #0056B8;
+  --color-brand-deep: #07366D;
+  --color-navy: #071D39;
+  --color-accent-light: #4CB9F2;
+  --color-ink: #10243B;
+  --color-muted: #536171;
+  --color-canvas: #F5F5F3;
+  --color-white: #FFFFFF;
+  --color-footer: #080B10;
+  --color-line: #D3D9DF;
+  /* Contact actions only; product colours belong to product data. */
+  --color-whatsapp: #087A36;
+
+  /* BaseLayout loads normal 100-900; the import above adds real italic. */
+  --font-heading: "Montserrat Variable", sans-serif;
+  --font-body: var(--font-heading);
+
+  --spacing: 0.25rem;
+  --container-content: 80rem;
+  --radius-photo: 0.25rem;
+
+  --text-hero: var(--type-hero);
+  --text-hero--line-height: 1.08;
+  --text-hero--font-weight: var(--font-weight-extrabold);
+  --text-section: var(--type-section);
+  --text-section--line-height: 1.15;
+  --text-section--font-weight: var(--font-weight-extrabold);
+  --text-product: var(--type-product);
+  --text-product--line-height: 1.15;
+  --text-product--font-weight: var(--font-weight-extrabold);
+  --text-card: var(--type-card);
+  --text-card--line-height: 1.25;
+  --text-card--font-weight: var(--font-weight-bold);
+  --text-body: var(--type-body);
+  --text-body--line-height: 1.5;
+  --text-body--font-weight: var(--font-weight-normal);
+  --text-meta: 0.875rem;
+  --text-meta--line-height: 1.4;
+  --text-eyebrow: var(--type-eyebrow);
+  --text-eyebrow--line-height: 1.4;
+  --text-eyebrow--font-weight: var(--font-weight-semibold);
+  --text-button: clamp(0.875rem, calc(0.875rem + (100vw - 20rem) / 160), 1rem);
+  --text-button--line-height: 1.25;
+  --text-button--font-weight: var(--font-weight-semibold);
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-duration-instant: 0ms;
+  --transition-duration-micro: 150ms;
+  --transition-duration-viewer: 200ms;
+  --transition-duration-controls: 250ms;
+  --transition-duration-editorial: 500ms;
+  --transition-duration-cinematic: 800ms;
+  --transition-duration-hero-max: 1000ms;
+
+  /* V1 utility names stay connected to their compatibility values below. */
+  --color-brand-950: var(--brand-950);
+  --color-brand-900: var(--brand-900);
+  --color-brand-800: var(--brand-800);
+  --color-brand-700: var(--brand-700);
+  --color-accent-600: var(--accent-600);
+  --color-accent-500: var(--accent-500);
+  --color-accent-400: var(--accent-400);
+  --color-accent-300: var(--accent-300);
+  --color-whatsapp-500: var(--legacy-whatsapp-base);
+  --color-whatsapp-600: var(--legacy-whatsapp-hover);
+}
 
 :root {
-  /* Typography */
+  /* Compact typography, interpolated from 320 to 640 CSS px at a 16px root. */
+  --type-hero: clamp(2rem, calc(2rem + (100vw - 20rem) / 40), 2.5rem);
+  --type-section: clamp(1.75rem, calc(1.75rem + (100vw - 20rem) / 80), 2rem);
+  --type-product: clamp(1.75rem, calc(1.75rem + (100vw - 20rem) / 40), 2.25rem);
+  --type-card: 1.125rem;
+  --type-body: 1rem;
+  --type-eyebrow: clamp(0.75rem, calc(0.75rem + (100vw - 20rem) / 320), 0.8125rem);
 
-  --family-heading: "Montserrat Variable", sans-serif;
-  --family-body: "Montserrat Variable", sans-serif;
+  /* Approved 4/8/12/16/24/32/48/64/80/96px scale; one Tailwind spacing unit. */
+  --space-1: var(--spacing);
+  --space-2: calc(var(--spacing) * 2);
+  --space-3: calc(var(--spacing) * 3);
+  --space-4: calc(var(--spacing) * 4);
+  --space-6: calc(var(--spacing) * 6);
+  --space-8: calc(var(--spacing) * 8);
+  --space-12: calc(var(--spacing) * 12);
+  --space-16: calc(var(--spacing) * 16);
+  --space-20: calc(var(--spacing) * 20);
+  --space-24: calc(var(--spacing) * 24);
+  --layout-gutter: clamp(1rem, calc(1rem + (100vw - 20rem) / 80), 1.25rem);
+  --section-space: clamp(3rem, calc(3rem + (100vw - 20rem) / 20), 4rem);
+  --card-gap: clamp(0.75rem, calc(0.75rem + (100vw - 20rem) / 80), 1rem);
+  --detail-column-gap: 6.25rem;
+  --target-size: 2.75rem;
+  --contact-size: 3.5rem;
 
-  /* Brand */
+  /* Compatibility aliases: no forced container or editorial heading styles. */
+  --family-heading: var(--font-heading);
+  --family-body: var(--font-body);
+  --white: var(--color-white);
+  --container-width: var(--container-content);
+  --color-background: var(--color-white);
+  --color-surface: var(--color-canvas);
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-muted);
+  --color-text-inverse: var(--color-white);
 
+  /* Temporary V1 scales preserve existing components, gradients and CTA contrast.
+     New V2 components must use semantic tokens, not these migration names. */
   --brand-950: #03182f;
   --brand-900: #05294f;
   --brand-800: #073a70;
   --brand-700: #075aa5;
-
-  /* Accent */
-
   --accent-600: #087dcc;
   --accent-500: #0799f3;
   --accent-400: #27adff;
   --accent-300: #74cdff;
-
-  /* Neutral */
-
   --neutral-50: #f8fafc;
   --neutral-100: #f1f5f9;
   --neutral-200: #e2e8f0;
   --neutral-500: #64748b;
   --neutral-700: #334155;
   --neutral-900: #0f172a;
-
-  --white: #ffffff;
-
-  /* Semantic */
-
+  --legacy-whatsapp-base: #25d366;
+  --legacy-whatsapp-hover: #1ebe5d;
   --color-primary: var(--brand-900);
   --color-primary-dark: var(--brand-950);
-
   --color-accent: var(--accent-500);
   --color-accent-hover: var(--accent-600);
-
-  --color-background: var(--white);
-  --color-surface: var(--neutral-50);
-
-  --color-text: var(--neutral-900);
-  --color-text-muted: var(--neutral-500);
-  --color-text-inverse: var(--white);
-
-  /* Layout */
-
-  --container-width: 1280px;
-
-  /* Radius */
-
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 0.875rem;
   --radius-xl: 1.25rem;
-
-  /* Shadows */
-
-  --shadow-card:
-    0 8px 30px rgb(3 24 47 / 8%);
-
-  /* Whatsapp*/
-
-  --color-whatsapp-500: #25d366;
-  --color-whatsapp-600: #1ebe5d;
-
-
-    /* Hero */
-
-   --hero-gradient-start: var(--brand-800);
-    --hero-gradient-middle: var(--accent-600);
-    --hero-gradient-end: var(--accent-400);
-
-    --hero-glow: color-mix(
-    in srgb,
-    var(--accent-300) 65%,
-    transparent
-    );
+  --shadow-card: 0 8px 30px rgb(3 24 47 / 8%);
+  --hero-gradient-start: var(--brand-800);
+  --hero-gradient-middle: var(--accent-600);
+  --hero-gradient-end: var(--accent-400);
+  --hero-glow: color-mix(in srgb, var(--accent-300) 65%, transparent);
 }
 
-
-/* =========================================
-   Tailwind Theme
-========================================= */
-
-@theme inline {
-  /* Fonts */
-
-  --font-heading: var(--family-heading);
-  --font-body: var(--family-body);
-
-  /* Brand */
-
-  --color-brand-950: var(--brand-950);
-  --color-brand-900: var(--brand-900);
-  --color-brand-800: var(--brand-800);
-  --color-brand-700: var(--brand-700);
-
-  /* Accent */
-
-  --color-accent-600: var(--accent-600);
-  --color-accent-500: var(--accent-500);
-  --color-accent-400: var(--accent-400);
-  --color-accent-300: var(--accent-300);
-
-  --color-whatsapp-500: #25d366;
-  --color-whatsapp-600: #1ebe5d;
+/* Reuse Tailwind's sm=40rem and lg=64rem; no native breakpoints are redefined. */
+@media (min-width: 40rem) {
+  :root {
+    --type-hero: clamp(2.5rem, calc(2.5rem + (100vw - 40rem) / 24), 3.5rem);
+    --type-section: clamp(2rem, calc(2rem + (100vw - 40rem) / 48), 2.5rem);
+    --type-product: clamp(2.25rem, calc(2.25rem + (100vw - 40rem) / 96), 2.5rem);
+    --type-card: clamp(1.125rem, calc(1.125rem + (100vw - 40rem) / 192), 1.25rem);
+    --type-eyebrow: 0.8125rem;
+    --layout-gutter: clamp(1.5rem, calc(1.5rem + (100vw - 40rem) / 48), 2rem);
+    --card-gap: clamp(1rem, calc(1rem + (100vw - 40rem) / 48), 1.5rem);
+  }
 }
 
+@media (min-width: 64rem) {
+  :root {
+    --type-hero: clamp(3.5rem, calc(3.5rem + (100vw - 64rem) / 26), 4.5rem);
+    --type-section: clamp(2.5rem, calc(2.5rem + (100vw - 64rem) / 52), 3rem);
+    --type-product: var(--type-section);
+    --type-card: 1.25rem;
+    --type-body: clamp(1rem, calc(1rem + (100vw - 64rem) / 208), 1.125rem);
+    --type-eyebrow: clamp(0.8125rem, calc(0.8125rem + (100vw - 64rem) / 416), 0.875rem);
+    --layout-gutter: clamp(2rem, calc(2rem + (100vw - 64rem) * 3 / 26), 5rem);
+    --section-space: clamp(5rem, calc(5rem + (100vw - 64rem) / 26), 6rem);
+    --card-gap: 1.5rem;
+  }
+}
 
+/* Existing V1 background remains available until its component is migrated. */
 .hero-brand-bg {
   background:
-    radial-gradient(
-      circle at 72% 38%,
-      var(--hero-glow) 0%,
-      transparent 32%
-    ),
-    linear-gradient(
-      115deg,
-      var(--hero-gradient-start) 0%,
-      var(--hero-gradient-middle) 42%,
-      var(--hero-gradient-end) 100%
-    );
+    radial-gradient(circle at 72% 38%, var(--hero-glow) 0%, transparent 32%),
+    linear-gradient(115deg, var(--hero-gradient-start) 0%, var(--hero-gradient-middle) 42%, var(--hero-gradient-end) 100%);
 }
 
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: var(--text-body--line-height);
+    color: var(--color-ink);
+    background: var(--color-white);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
 
-/* =========================================
-   Base styles
-========================================= */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
 
-html {
-  scroll-behavior: smooth;
+  button, input, select, textarea {
+    font: inherit;
+  }
 }
 
-body {
-  margin: 0;
-
-  font-family: var(--family-body);
-
-  color: var(--color-text);
-  background: var(--color-background);
-
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+/* Two-tone focus works on light and dark surfaces; component focus can refine it. */
+:focus-visible {
+  outline: 0.125rem solid var(--color-brand);
+  outline-offset: 0.125rem;
+  box-shadow: 0 0 0 0.125rem var(--color-white);
+  transition: none;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--family-heading);
-}
-/* Respect motion preferences while preserving static layout transforms. */
+/* Respect the preference on load and when it changes; keep layout transforms. */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-duration-micro: var(--transition-duration-instant);
+    --transition-duration-viewer: var(--transition-duration-instant);
+    --transition-duration-controls: var(--transition-duration-instant);
+    --transition-duration-editorial: var(--transition-duration-instant);
+    --transition-duration-cinematic: var(--transition-duration-instant);
+    --transition-duration-hero-max: var(--transition-duration-instant);
+  }
+
   html {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation: none !important;
     transition: none !important;
   }
@@ -181,4 +240,9 @@ h6 {
   .group:hover img[class*="group-hover:scale-"] {
     scale: 1 !important;
   }
+}
+
+/* Measured fixed navigation offset for native anchors and the skip link. */
+html[data-navigation-fixed] {
+  scroll-padding-block-start: calc(var(--site-navigation-block-size, 4rem) + var(--site-navigation-top, 0px) + var(--space-4));
 }

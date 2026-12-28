@@ -6,6 +6,15 @@ interface Props {
 const { class: className = "" } = Astro.props;
 ---
 
-<div class:list={[ "mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8", className,]}>
+<div class:list={["site-container", className]}>
   <slot />
 </div>
+
+<style>
+  .site-container {
+    inline-size: calc(100% - 2 * var(--layout-gutter));
+    max-inline-size: var(--container-content);
+    min-inline-size: 0;
+    margin-inline: auto;
+  }
+</style>

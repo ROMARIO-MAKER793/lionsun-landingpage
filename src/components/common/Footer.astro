@@ -1,313 +1,356 @@
 ---
-import { getWhatsAppLink } from "@/config/contact";
-const productLinks = [
-  { label: "Varón", href: getWhatsAppLink({ kind: "category", category: "Varón" }) },
-  { label: "Dama", href: getWhatsAppLink({ kind: "category", category: "Dama" }) },
-  { label: "Niños", href: getWhatsAppLink({ kind: "category", category: "Niños" }) },
-];
+import Container from "@/components/common/Container.astro";
+import { contact, getWhatsAppLink } from "@/config/contact";
 
-const companyLinks = [
-  { label: "Nosotros", href: "#nosotros" },
-  { label: "Mayoristas", href: "#mayoristas" },
-  { label: "Contacto", href: "#contacto" },
+const generalContact = getWhatsAppLink({ kind: "general" });
+const displayNumber = `+${contact.whatsappNumber.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4")}`;
+// Colecciones/Calidad/Fabricación and Catálogo await their real B05/B06 targets.
+const groups = [
+  {
+    key: "explora",
+    label: "Explora",
+    links: [
+      { label: "Inicio", href: "/", external: false },
+      { label: "Categorías", href: "/#categorias", external: false },
+      { label: "Productos", href: "/#productos-destacados", external: false },
+    ],
+  },
+  {
+    key: "negocios",
+    label: "Negocios",
+    links: [
+      { label: "Venta mayorista", href: "/#mayoristas", external: false },
+      { label: "Cotizaciones", href: generalContact, external: true },
+    ],
+  },
+  {
+    key: "contacto",
+    label: "Contacto",
+    links: [{ label: "WhatsApp", href: generalContact, external: true }],
+  },
 ];
-
-const socialLinks = [
-  { label: "Instagram" },
-  { label: "Facebook" },
-  { label: "TikTok" },
-];
-
 const currentYear = new Date().getFullYear();
 ---
 
-<!-- Transición visual hacia el footer -->
-<div
-  class="
-    relative h-12
-    overflow-hidden
-    bg-brand-950
-    sm:h-14
-    lg:h-16
-  "
-  aria-hidden="true"
->
-  <!-- Plano azul principal -->
-  <div
-    class="
-      absolute inset-y-0 right-0
-      w-[72%]
-      bg-accent-600
-    "
-    style="
-      clip-path: polygon(
-        18% 0,
-        100% 0,
-        100% 100%,
-        0 100%
-      );
-    "
-  ></div>
-
-  <!-- Plano azul secundario -->
-  <div
-    class="
-      absolute inset-y-0 right-0
-      w-[48%]
-      bg-accent-500
-    "
-    style="
-      clip-path: polygon(
-        28% 0,
-        100% 0,
-        100% 100%,
-        0 100%
-      );
-    "
-  ></div>
-
-  <!-- Acento -->
-  <div
-    class="
-      absolute inset-y-0 right-0
-      w-[24%]
-      bg-accent-400/70
-    "
-    style="
-      clip-path: polygon(
-        40% 0,
-        100% 0,
-        100% 100%,
-        0 100%
-      );
-    "
-  ></div>
-</div>
-
-<footer
-  id="contacto"
-  class="bg-[#020b14] text-white"
-  aria-label="Pie de página"
->
-  <div class="mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8">
-
-    <!-- CONTENIDO PRINCIPAL -->
-    <div
-      class="
-        grid gap-10
-        py-10
-        sm:py-12
-        lg:grid-cols-[1.4fr_0.7fr_0.7fr_1fr]
-        lg:gap-12 lg:py-14
-      "
-    >
-
-      <!-- MARCA -->
-      <div>
-        <!--
-          ESPACIO RESERVADO PARA LOGO.
-          Después reemplazaremos este bloque por <Image />.
-        -->
-        <div
-          class="
-            flex h-10 w-36
-            items-center
-            font-heading text-2xl font-black
-            tracking-tight text-white
-          "
-          aria-label="LIONSUN"
-        >
-          LIONSUN
+<footer id="contacto" class="site-footer" aria-label="Pie de página" data-lionsun-footer data-wide="false">
+  <Container class="footer-container">
+    <div class="footer-grid">
+      <div class="footer-identity">
+        <a class="footer-brand" href="/" aria-label="LIONSUN — Inicio">LIONSUN</a>
+        <p>Fabricantes peruanos de medias.<br />Calidad que se siente en cada paso.</p>
+      </div>
+      {groups.map((group) => (
+        <div class="footer-group">
+          <h2 class="footer-desktop-heading" id={`footer-${group.key}-heading`}>{group.label}</h2>
+          <details name="lionsun-footer" open={group.key === "contacto"} data-footer-group={group.key}>
+            <summary aria-controls={`footer-${group.key}-content`}>
+              <span>{group.label}</span><span class="footer-toggle-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="footer-group-content" id={`footer-${group.key}-content`}>
+              <nav aria-label={`${group.label} — pie de página`}>
+                <ul>
+                  {group.links.map((link) => (
+                    <li>
+                      <a href={link.href} target={link.external ? "_blank" : undefined}
+                        rel={link.external ? "noopener noreferrer" : undefined}>
+                        {link.label}
+                        {link.external && <span class="sr-only"> (abre en otra pestaña)</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+              {group.key === "contacto" && (
+                <address class="footer-contact">
+                  <p class="footer-number">{displayNumber}</p>
+                  <p>Envíos a todo el Perú</p>
+                </address>
+              )}
+            </div>
+          </details>
         </div>
-
-        <p
-          class="
-            mt-4 max-w-xs
-            text-sm leading-6
-            text-neutral-300
-          "
-        >
-          Pasos que te llevan más lejos.
-        </p>
-
-        <!-- Redes pendientes: conservar estructura oculta hasta confirmar las URLs. -->
-        <nav
-          hidden
-          class="mt-6"
-          aria-label="Redes sociales"
-        >
-          <ul class="flex flex-wrap gap-x-5 gap-y-2">
-            {
-              socialLinks.map((social) => (
-                <li>
-                  <span class="text-xs font-semibold text-neutral-300" title="URL oficial pendiente de confirmar">
-                    {social.label}<span class="sr-only"> (URL oficial pendiente de confirmar)</span>
-                  </span>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-      </div>
-
-
-      <!-- PRODUCTOS -->
-      <nav aria-labelledby="footer-products">
-        <h2
-          id="footer-products"
-          class="
-            text-xs font-bold uppercase
-            tracking-[0.18em]
-            text-white
-          "
-        >
-          Productos
-        </h2>
-
-        <ul class="mt-4 space-y-3">
-          {
-            productLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="
-                    text-sm text-neutral-300
-                    transition-colors
-                    hover:text-accent-400
-                  "
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-
-
-      <!-- EMPRESA -->
-      <nav aria-labelledby="footer-company">
-        <h2
-          id="footer-company"
-          class="
-            text-xs font-bold uppercase
-            tracking-[0.18em]
-            text-white
-          "
-        >
-          Empresa
-        </h2>
-
-        <ul class="mt-4 space-y-3">
-          {
-            companyLinks.map((link) => (
-              <li>
-                <a
-                  href={link.href}
-                  class="
-                    text-sm text-neutral-300
-                    transition-colors
-                    hover:text-accent-400
-                  "
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
-
-
-      <!-- CONTACTO -->
-      <div>
-        <h2
-          class="
-            text-xs font-bold uppercase
-            tracking-[0.18em]
-            text-white
-          "
-        >
-          Contacto
-        </h2>
-
-        <address
-          class="
-            mt-4 space-y-3
-            text-sm not-italic
-            text-neutral-300
-          "
-        >
-          <p>
-            Lima, Perú
-          </p>
-
-          <p>
-            <a
-              href="mailto:contacto@lionsun.pe"
-              class="
-                transition-colors
-                hover:text-accent-400
-              "
-            >
-              contacto@lionsun.pe
-            </a>
-          </p>
-
-          <p>
-            <a
-              href={getWhatsAppLink()}
-              class="
-                inline-flex items-center gap-2
-                font-bold text-white
-                transition-colors
-                hover:text-whatsapp-500
-              "
-              aria-label="Contactar a LIONSUN por WhatsApp"
-            >
-              WhatsApp
-              <span aria-hidden="true">→</span>
-            </a>
-          </p>
-        </address>
-      </div>
-
+      ))}
     </div>
-
-
-    <!-- BARRA INFERIOR -->
-    <div
-      class="
-        flex flex-col gap-3
-        border-t border-white/10
-        py-5
-        text-xs text-neutral-400
-        sm:flex-row
-        sm:items-center sm:justify-between
-      "
-    >
-      <p>
-        © {currentYear} LIONSUN. Todos los derechos reservados.
-      </p>
-
-      <div hidden aria-label="Información legal pendiente">
-        <ul class="flex gap-5">
-          <li>
-            <span title="Contenido pendiente de publicar">Privacidad<span class="sr-only"> (contenido pendiente de publicar)</span></span>
-          </li>
-
-          <li>
-            <span title="Contenido pendiente de publicar">Términos<span class="sr-only"> (contenido pendiente de publicar)</span></span>
-          </li>
-        </ul>
-      </div>
+    <div class="footer-signature" aria-hidden="true">
+      <span class="footer-large-brand">LIONSUN</span>
+      <p><span></span>Diseñado y fabricado en Perú<span></span></p>
     </div>
-
-  </div>
+    <div class="footer-bottom">
+      <p>© {currentYear} LIONSUN</p>
+      <a href="#page-top" class="footer-back-top" aria-label="Volver al inicio de esta página">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 19V5m-7 7 7-7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+  </Container>
 </footer>
+
 <style>
-  footer a:focus-visible {
-    outline: 2px solid var(--accent-400);
-    outline-offset: 4px;
+  .site-footer {
+    color: var(--color-white);
+    background: var(--color-footer);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-line) 35%, transparent);
+    font-family: var(--font-body);
+  }
+  .site-footer :global(*) { min-inline-size: 0; }
+  .footer-grid { display: grid; gap: 0; padding-block: var(--space-8) var(--space-4); }
+  .footer-identity { margin-block-end: var(--space-6); text-align: center; }
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-size);
+    max-inline-size: 100%;
+    color: var(--color-white);
+    font-size: clamp(1.5rem, 4vw, 2rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.2;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .footer-identity p {
+    margin-block-start: var(--space-3);
+    color: var(--color-line);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    overflow-wrap: anywhere;
+  }
+  .footer-group { border-block-start: 1px solid color-mix(in srgb, var(--color-line) 35%, transparent); }
+  .footer-desktop-heading { display: none; }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    min-block-size: var(--target-size);
+    padding-block: var(--space-3);
+    color: var(--color-white);
+    font-size: var(--text-meta);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+    overflow-wrap: anywhere;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .footer-toggle-icon { position: relative; flex: none; inline-size: 1rem; block-size: 1rem; }
+  .footer-toggle-icon::before, .footer-toggle-icon::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+  }
+  .footer-toggle-icon::before { inset-inline: 0; top: calc(50% - 1px); block-size: 2px; }
+  .footer-toggle-icon::after {
+    inset-block: 0;
+    left: calc(50% - 1px);
+    inline-size: 2px;
+    transition: transform var(--transition-duration-controls) var(--ease-standard);
+  }
+  [open] .footer-toggle-icon { color: var(--color-accent-light); }
+  [open] .footer-toggle-icon::after { transform: rotate(90deg); }
+  .footer-group-content { padding-block-end: var(--space-4); }
+  .footer-group ul { margin: 0; padding: 0; list-style: none; }
+  .footer-group a {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: var(--target-size);
+    min-block-size: var(--target-size);
+    max-inline-size: 100%;
+    color: var(--color-line);
+    font-size: var(--text-meta);
+    line-height: 1.5;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color var(--transition-duration-micro) var(--ease-standard);
+  }
+  .footer-contact {
+    display: grid;
+    gap: var(--space-2);
+    margin-block-start: var(--space-1);
+    color: var(--color-line);
+    font-size: var(--text-meta);
+    font-style: normal;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .footer-signature { display: none; }
+  .footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-block: var(--space-4);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-line) 35%, transparent);
+    color: var(--color-line);
+    font-size: var(--text-meta);
+    line-height: 1.5;
+  }
+  .footer-bottom p { overflow-wrap: anywhere; }
+  .footer-back-top {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--target-size);
+    block-size: var(--target-size);
+    border: 1px solid var(--color-accent-light);
+    border-radius: 50%;
+    color: var(--color-white);
+    text-decoration: none;
+    transition: color var(--transition-duration-micro) var(--ease-standard),
+      border-color var(--transition-duration-micro) var(--ease-standard);
+  }
+  .footer-back-top svg { inline-size: 1.5rem; block-size: 1.5rem; }
+  .site-footer :global(a:focus-visible), summary:focus-visible {
+    outline: 2px solid var(--color-white);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .footer-group a:hover, .footer-back-top:hover { color: var(--color-accent-light); text-decoration: underline; }
+    summary:hover { color: var(--color-accent-light); }
+  }
+  .site-footer[data-wide="true"] .footer-grid {
+    grid-template-columns: minmax(0, 1.3fr) repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+    padding-block: var(--space-12) var(--space-8);
+  }
+  [data-wide="true"] .footer-identity {
+    margin-block-end: 0;
+    padding-inline-end: var(--space-8);
+    border-inline-end: 1px solid color-mix(in srgb, var(--color-line) 35%, transparent);
+    text-align: start;
+  }
+  [data-wide="true"] .footer-group { border: 0; }
+  [data-wide="true"] .footer-desktop-heading {
+    display: block;
+    margin-block-end: var(--space-3);
+    color: var(--color-white);
+    font-size: var(--text-meta);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  [data-wide="true"] .footer-desktop-heading::after {
+    content: "";
+    display: block;
+    inline-size: var(--space-8);
+    block-size: 2px;
+    margin-block-start: var(--space-2);
+    background: var(--color-accent-light);
+  }
+  [data-wide="true"] summary { display: none; }
+  [data-wide="true"] .footer-group-content { padding: 0; }
+  [data-wide="true"] .footer-signature {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-line) 35%, transparent);
+  }
+  .footer-large-brand {
+    max-inline-size: 100%;
+    color: var(--color-white);
+    font-size: clamp(4rem, calc(10vw + 1rem), 10rem);
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+  }
+  .footer-signature p {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    color: var(--color-line);
+    font-size: var(--text-eyebrow);
+    line-height: 1.5;
+    letter-spacing: 0.2em;
+    text-align: center;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .footer-signature p span { inline-size: var(--space-8); block-size: 2px; flex: none; background: var(--color-accent-light); }
+  @media (prefers-reduced-motion: reduce) {
+    .footer-toggle-icon::after, .footer-group a, .footer-back-top { transition: none; }
   }
 </style>
+
+<script>
+  const footer = document.querySelector<HTMLElement>("[data-lionsun-footer]");
+  const container = footer?.querySelector<HTMLElement>(".footer-container");
+  const groups = [...(footer?.querySelectorAll<HTMLDetailsElement>("[data-footer-group]") ?? [])];
+
+  if (footer && container && groups.length === 3) {
+    const wideViewport = matchMedia("(min-width: 64rem)");
+    let wide: boolean | undefined;
+    let compactOpen: string | null = "contacto";
+    let frame = 0;
+    const sync = () => {
+      groups.forEach((group) => {
+        const summary = group.querySelector("summary");
+        const content = group.querySelector<HTMLElement>(".footer-group-content");
+        summary?.setAttribute("aria-expanded", String(group.open));
+        if (content) {
+          if (!group.open && content.contains(document.activeElement)) summary?.focus({ preventScroll: true });
+          content.inert = !group.open;
+        }
+      });
+    };
+    const update = () => {
+      frame = 0;
+      const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+      const nextWide = wideViewport.matches && container.clientWidth >= 48 * rootSize;
+      if (wide === nextWide) return;
+      const active = document.activeElement;
+      const focusedGroup = groups.find((group) => active instanceof Node && group.contains(active));
+      const focusedSummary = focusedGroup?.querySelector("summary") === active;
+      const chosen = focusedGroup?.dataset.footerGroup ?? compactOpen;
+      if (nextWide) compactOpen = groups.find((group) => group.open)?.dataset.footerGroup ?? null;
+      wide = nextWide;
+      footer.dataset.wide = String(wide);
+      // Remove native exclusivity before opening every desktop column.
+      groups.forEach((group) => group.removeAttribute("name"));
+      groups.forEach((group) => {
+        group.open = wide || group.dataset.footerGroup === chosen;
+        const summary = group.querySelector("summary");
+        if (wide) summary?.setAttribute("tabindex", "-1");
+        else {
+          group.setAttribute("name", "lionsun-footer");
+          summary?.removeAttribute("tabindex");
+        }
+      });
+      sync();
+      if (wide && focusedSummary) focusedGroup?.querySelector<HTMLAnchorElement>("a")?.focus({ preventScroll: true });
+      if (!wide) compactOpen = groups.find((group) => group.open)?.dataset.footerGroup ?? null;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    groups.forEach((group) => {
+      group.addEventListener("toggle", () => {
+        if (wide && !group.open) group.open = true;
+        if (!wide) {
+          if (group.open) groups.forEach((other) => { if (other !== group) other.open = false; });
+          compactOpen = groups.find((item) => item.open)?.dataset.footerGroup ?? null;
+        }
+        sync();
+      });
+    });
+    const observer = new ResizeObserver(schedule);
+    observer.observe(container);
+    observer.observe(document.documentElement);
+    wideViewport.addEventListener("change", schedule);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    document.fonts.ready.then(schedule);
+    footer.querySelector(".footer-back-top")?.addEventListener("click", () => {
+      document.querySelector<HTMLAnchorElement>(".skip-link")?.focus({ preventScroll: true });
+    });
+    update();
+  }
+</script>

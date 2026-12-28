@@ -1,220 +1,319 @@
 ---
-import Container from '@/components/common/Container.astro';
-import { getWhatsAppLink } from '@/config/contact';
+import Container from "@/components/common/Container.astro";
+import ActionLink from "@/components/ui/ActionLink.astro";
+import { getWhatsAppLink } from "@/config/contact";
 
-const navigation = [
-  { label: "Productos", href: "#productos-destacados" },
-  { label: "Nosotros", href: "#nosotros" },
-  { label: "Mayoristas", href: "#mayoristas" },
-  { label: "Contacto", href: "#contacto" },
+// Target contract retained here; pending destinations are never exposed as links.
+const navigationTargets = [
+  { label: "Inicio", href: "/", available: true },
+  { label: "Catálogo", href: "/catalogo", available: false },
+  { label: "Calidad", href: "/#calidad", available: false },
+  { label: "Fabricación", href: "/#fabricacion", available: false },
+  { label: "Mayoristas", href: "/#mayoristas", available: true },
 ];
+const navigation = [
+  navigationTargets[0],
+  { label: "Productos", href: "/#productos-destacados", available: true },
+  ...navigationTargets.slice(1).filter((item) => item.available),
+];
+const wholesaleLink = getWhatsAppLink({ kind: "wholesale" });
+const isLanding = Astro.url.pathname === "/";
 ---
 
-
-<header data-lionsun-header class="border-b border-neutral-200 bg-white">
-  <Container class="flex h-20 items-center justify-between">
-
-    <!-- Logo -->
-    <a
-      href="/"
-      class="font-heading text-2xl font-black tracking-tight text-brand-950"
-      aria-label="LIONSUN - Inicio"
-    >
-      LIONSUN
-    </a>
-
-    <!-- Desktop navigation -->
-    <nav
-      class="hidden items-center gap-8 lg:flex"
-      aria-label="Navegación principal"
-    >
-      {
-        navigation.map((item) => (
-          <a
-            href={item.href}
-            class="text-sm font-semibold text-brand-950 transition-colors hover:text-brand-700"
-          >
-            {item.label}
-          </a>
-        ))
-      }
+<header data-lionsun-header data-scrolled="false">
+  <Container class="navigation-row">
+    <a class="navigation-brand" href="/" aria-label="LIONSUN — Inicio" data-navigation-brand>LIONSUN</a>
+    <nav class="navigation-desktop" aria-label="Navegación principal" data-navigation-desktop>
+      <ul class="navigation-list" data-navigation-list>
+        {navigation.map((item) => (
+          <li><a href={item.href} aria-current={item.href === "/" && isLanding ? "page" : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
     </nav>
-
-    <!-- Actions -->
-    <div class="flex items-center gap-2 sm:gap-4">
-      <a
-        href="#productos-destacados"
-        class="hidden text-brand-950 transition-colors hover:text-brand-700 sm:inline-flex"
-        aria-label="Ir a productos destacados"
-      >
-        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-          <rect x="3" y="3" width="7" height="7" rx="1" />
-          <rect x="14" y="3" width="7" height="7" rx="1" />
-          <rect x="3" y="14" width="7" height="7" rx="1" />
-          <rect x="14" y="14" width="7" height="7" rx="1" />
-        </svg>
-      </a>
-
-      <a
-        href={getWhatsAppLink({ kind: "general" })}
-        class="
-          inline-flex items-center justify-center
-          rounded-md bg-whatsapp-500
-          px-3 py-2
-          text-xs font-bold text-brand-950
-          transition-colors hover:bg-whatsapp-600
-          sm:px-4 sm:py-2.5 sm:text-sm
-          lg:px-5 lg:py-3
-        "
-        aria-label="Cotizar por WhatsApp"
-      >
-        <span class="sm:hidden">WhatsApp</span>
-        <span class="hidden sm:inline">Cotizar por WhatsApp</span>
-      </a>
-
-      <!-- Mobile navigation toggle -->
-      <button
-        type="button"
-        class="inline-flex size-11 items-center justify-center text-brand-950 lg:hidden"
-        aria-label="Abrir menú" data-menu-toggle aria-expanded="false" aria-controls="mobile-navigation"
-      >
-        <span class="menu-toggle-icon" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
-      </button>
+    <div class="navigation-desktop-contact" data-navigation-contact>
+      <ActionLink href={wholesaleLink} label="Cotizar por WhatsApp" tone="dark" target="_blank" style="border-radius: var(--radius-xl);" />
     </div>
-
+    <details class="navigation-disclosure" data-navigation-disclosure>
+      <summary aria-label="Menú principal" aria-controls="mobile-navigation" data-menu-toggle>
+        <span class="navigation-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </summary>
+      <nav id="mobile-navigation" class="navigation-panel" aria-label="Navegación móvil">
+        <Container class="navigation-panel-content">
+          <ul class="navigation-list">
+            {navigation.map((item) => (
+              <li><a href={item.href} aria-current={item.href === "/" && isLanding ? "page" : undefined}>{item.label}</a></li>
+            ))}
+          </ul>
+          <ActionLink href={wholesaleLink} label="Cotizar por mayor" tone="dark" target="_blank"
+            style="--action-background: var(--color-whatsapp); --action-foreground: var(--color-white); --action-border: var(--color-whatsapp); --action-hover-background: var(--color-whatsapp); --action-hover-foreground: var(--color-white); --action-hover-border: var(--color-white);" />
+        </Container>
+      </nav>
+    </details>
   </Container>
-  <nav id="mobile-navigation" hidden inert aria-label="Navegación móvil" class="absolute inset-x-0 top-full z-50 bg-brand-950 text-white lg:hidden">
-    <Container class="flex flex-col py-2">
-      {navigation.map((item) => (
-        <a href={item.href} class="mobile-navigation-link flex min-h-11 items-center border-b border-white/10 text-sm font-semibold last:border-b-0 hover:bg-white/5">
-          {item.label}
-        </a>
-      ))}
-    </Container>
-  </nav>
 </header>
+<div data-navigation-placeholder hidden aria-hidden="true"></div>
+
 <style>
-  [data-lionsun-header] :is(a, button):focus-visible {
-    outline: 2px solid var(--brand-950);
+  [data-lionsun-header] {
+    position: relative;
+    z-index: 40;
+    color: var(--color-white);
+    background: var(--color-brand-deep);
+    border-block-end: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
+    transition: background-color var(--transition-duration-controls) var(--ease-standard),
+      border-color var(--transition-duration-controls) var(--ease-standard);
+  }
+  [data-lionsun-header][data-enhanced] {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--site-navigation-top, 0px);
+  }
+  /* The initial state is also solid until the approved Hero integration in B05. */
+  [data-scrolled="true"] { background-color: var(--color-brand-deep); }
+  :global(.navigation-row) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    min-block-size: var(--space-16);
+    padding-block: var(--space-2);
+  }
+  .navigation-brand {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--target-size);
+    max-inline-size: 100%;
+    color: var(--color-white);
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-style: italic;
+    line-height: 1.2;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .navigation-desktop, .navigation-desktop-contact { display: none; }
+  .navigation-list { margin: 0; padding: 0; list-style: none; }
+  .navigation-desktop .navigation-list { display: flex; gap: var(--space-2); }
+  .navigation-desktop li { flex: none; }
+  .navigation-list a {
+    display: flex;
+    align-items: center;
+    min-inline-size: var(--target-size);
+    min-block-size: var(--target-size);
+    padding: var(--space-2) var(--space-3);
+    color: var(--color-white);
+    font-size: var(--text-meta);
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    text-underline-offset: 0.35em;
+    overflow-wrap: anywhere;
+    transition: color var(--transition-duration-micro) var(--ease-standard);
+  }
+  .navigation-desktop a { white-space: nowrap; }
+  .navigation-list a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; }
+  .navigation-disclosure { margin-inline-start: auto; }
+  .navigation-disclosure[open] { flex-basis: 100%; }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--target-size);
+    min-block-size: var(--target-size);
+    margin-inline-start: auto;
+    color: var(--color-white);
+    border: 1px solid transparent;
+    border-radius: var(--radius-photo);
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  .navigation-toggle-icon { position: relative; inline-size: 1.5rem; block-size: 1.25rem; }
+  .navigation-toggle-icon span {
+    position: absolute;
+    inset-inline: 0;
+    block-size: 2px;
+    background: currentColor;
+    transition: transform var(--transition-duration-controls) var(--ease-standard),
+      opacity var(--transition-duration-controls) var(--ease-standard);
+  }
+  .navigation-toggle-icon span:nth-child(1) { top: 0.2rem; }
+  .navigation-toggle-icon span:nth-child(2) { top: 0.6rem; }
+  .navigation-toggle-icon span:nth-child(3) { top: 1rem; }
+  [open] .navigation-toggle-icon span:nth-child(1) { transform: translateY(0.4rem) rotate(45deg); }
+  [open] .navigation-toggle-icon span:nth-child(2) { opacity: 0; }
+  [open] .navigation-toggle-icon span:nth-child(3) { transform: translateY(-0.4rem) rotate(-45deg); }
+  .navigation-panel {
+    color: var(--color-white);
+    background: var(--color-brand-deep);
+    border-block-start: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
+  }
+  :global(.navigation-panel-content) { display: grid; gap: var(--space-4); padding-block: var(--space-4); }
+  .navigation-panel li + li { border-block-start: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent); }
+  [data-lionsun-header] :global(a:focus-visible), summary:focus-visible {
+    outline: 2px solid var(--color-white);
     outline-offset: 4px;
   }
-
-  @media (width < 64rem) {
-    [data-lionsun-header] {
-      position: relative;
-      z-index: 40;
-    }
+  .navigation-panel :global(a:focus-visible) { outline-offset: -2px; }
+  @media (hover: hover) and (pointer: fine) {
+    .navigation-list a:hover { color: var(--color-accent-light); text-decoration: underline; }
+    summary:hover { border-color: var(--color-accent-light); }
   }
-
-  #mobile-navigation {
-    opacity: 0;
-    translate: 0 -4px;
-    transition: opacity 200ms ease, translate 200ms ease, display 200ms;
-    transition-behavior: allow-discrete;
+  @media (min-width: 64rem) {
+    [data-lionsun-header]:not([data-enhanced]) .navigation-desktop { display: block; margin-inline: auto; }
+    [data-lionsun-header]:not([data-enhanced]) .navigation-desktop-contact { display: block; }
+    [data-lionsun-header]:not([data-enhanced]) .navigation-disclosure { display: none; }
   }
-
-  #mobile-navigation:not([hidden]) {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  @starting-style {
-    #mobile-navigation:not([hidden]) {
-      opacity: 0;
-      translate: 0 -4px;
-    }
-  }
-
-  [data-lionsun-header] .mobile-navigation-link:focus-visible {
-    outline: 2px solid white;
-    outline-offset: -2px;
-  }
-
-  .menu-toggle-icon {
-    position: relative;
-    width: 24px;
-    height: 24px;
-  }
-
-  .menu-toggle-icon span {
+  [data-enhanced] .navigation-desktop, [data-enhanced] .navigation-desktop-contact {
+    display: block;
     position: absolute;
-    left: 2px;
-    width: 20px;
-    height: 2px;
-    border-radius: 1px;
-    background: currentColor;
-    transition: transform 200ms ease, opacity 200ms ease;
+    inset-inline-start: 0;
+    inline-size: max-content;
+    max-inline-size: 100%;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
   }
-
-  .menu-toggle-icon span:nth-child(1) { top: 5px; }
-  .menu-toggle-icon span:nth-child(2) { top: 11px; }
-  .menu-toggle-icon span:nth-child(3) { top: 17px; }
-
-  [aria-expanded="true"] .menu-toggle-icon span:nth-child(1) {
-    transform: translateY(6px) rotate(45deg);
+  [data-wide="true"] .navigation-desktop, [data-wide="true"] .navigation-desktop-contact {
+    position: static;
+    inline-size: auto;
+    max-inline-size: none;
+    overflow: visible;
+    visibility: visible;
+    pointer-events: auto;
   }
-  [aria-expanded="true"] .menu-toggle-icon span:nth-child(2) { opacity: 0; }
-  [aria-expanded="true"] .menu-toggle-icon span:nth-child(3) {
-    transform: translateY(-6px) rotate(-45deg);
+  [data-wide="true"] .navigation-desktop { margin-inline: auto; }
+  [data-wide="true"] .navigation-disclosure { display: none; }
+  [data-enhanced] .navigation-disclosure[open] { flex-basis: auto; }
+  [data-enhanced] .navigation-panel {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    max-block-size: max(0px, calc(100dvh - var(--site-navigation-block-size, 4rem) - var(--site-navigation-top, 0px)));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--transition-duration-controls) var(--ease-standard),
+      transform var(--transition-duration-controls) var(--ease-standard);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    #mobile-navigation,
-    .menu-toggle-icon span {
-      transition: none;
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      [data-enhanced] .navigation-disclosure[open] .navigation-panel { opacity: 0; transform: translateY(-0.25rem); }
     }
-    #mobile-navigation { translate: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-lionsun-header], .navigation-panel, .navigation-toggle-icon span { transition: none; }
   }
 </style>
+
 <script>
-  const header = document.querySelector<HTMLElement>('[data-lionsun-header]');
-  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
-  const menu = header?.querySelector<HTMLElement>('#mobile-navigation');
-  if (header && toggle && menu) {
-    const setOpen = (open: boolean, restoreFocus = false) => {
-      menu.hidden = !open;
-      menu.inert = !open;
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
-      if (restoreFocus) toggle.focus();
+  const header = document.querySelector<HTMLElement>("[data-lionsun-header]");
+  const placeholder = document.querySelector<HTMLElement>("[data-navigation-placeholder]");
+  const announcement = document.querySelector<HTMLElement>("[data-navigation-announcement]");
+  const row = header?.querySelector<HTMLElement>(".navigation-row");
+  const brand = header?.querySelector<HTMLAnchorElement>("[data-navigation-brand]");
+  const desktop = header?.querySelector<HTMLElement>("[data-navigation-desktop]");
+  const list = header?.querySelector<HTMLElement>("[data-navigation-list]");
+  const contact = header?.querySelector<HTMLElement>("[data-navigation-contact]");
+  const disclosure = header?.querySelector<HTMLDetailsElement>("[data-navigation-disclosure]");
+  const toggle = header?.querySelector<HTMLElement>("[data-menu-toggle]");
+  const panel = header?.querySelector<HTMLElement>("#mobile-navigation");
+
+  if (header && placeholder && row && brand && desktop && list && contact && disclosure && toggle && panel) {
+    const root = document.documentElement;
+    const wideViewport = matchMedia("(min-width: 64rem)");
+    let frame = 0;
+    let wide = false;
+    const writeVariable = (name: string, value: number) => {
+      const next = value + "px";
+      if (root.style.getPropertyValue(name) !== next) root.style.setProperty(name, next);
     };
-    toggle.addEventListener('click', () => setOpen(menu.hidden));
-    header.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !menu.hidden) {
+    const syncDisclosure = () => {
+      toggle.setAttribute("aria-expanded", String(disclosure.open));
+      panel.inert = !disclosure.open;
+    };
+    const close = (restoreFocus = false) => {
+      disclosure.open = false;
+      syncDisclosure();
+      if (restoreFocus) toggle.focus({ preventScroll: true });
+    };
+    const updateGeometry = () => {
+      const top = Math.max(0, announcement?.getBoundingClientRect().bottom ?? 0);
+      const height = header.getBoundingClientRect().height;
+      writeVariable("--site-navigation-top", top);
+      writeVariable("--site-navigation-block-size", height);
+      placeholder.style.blockSize = height + "px";
+      header.dataset.scrolled = String(scrollY > 1);
+    };
+    const update = () => {
+      frame = 0;
+      const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+      const needed = brand.scrollWidth + list.scrollWidth + contact.scrollWidth + gap * 2 + 8;
+      const nextWide = wideViewport.matches && needed <= row.clientWidth;
+      if (nextWide !== wide) {
+        const active = document.activeElement;
+        const focusInMenu = active instanceof Node && disclosure.contains(active);
+        const focusInDesktop = active instanceof Node && (desktop.contains(active) || contact.contains(active));
+        wide = nextWide;
+        header.dataset.wide = String(wide);
+        close();
+        if (wide && focusInMenu) brand.focus({ preventScroll: true });
+        else if (!wide && focusInDesktop) toggle.focus({ preventScroll: true });
+      }
+      desktop.inert = !wide;
+      contact.inert = !wide;
+      desktop.setAttribute("aria-hidden", String(!wide));
+      contact.setAttribute("aria-hidden", String(!wide));
+      updateGeometry();
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    syncDisclosure();
+    header.dataset.enhanced = "true";
+    header.dataset.wide = "false";
+    placeholder.hidden = false;
+    root.setAttribute("data-navigation-fixed", "");
+    update();
+    disclosure.addEventListener("toggle", syncDisclosure);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && disclosure.open) {
         event.preventDefault();
-        setOpen(false, true);
+        close(disclosure.contains(document.activeElement));
       }
     });
-    menu.addEventListener('click', (event) => {
-      const link = event.target instanceof Element ? event.target.closest('a') : null;
+    document.addEventListener("click", (event) => {
+      if (disclosure.open && event.target instanceof Node && !header.contains(event.target)) {
+        close(panel.contains(document.activeElement));
+      }
+    });
+    // Leaving a non-modal menu never traps focus or leaves it under the panel.
+    document.addEventListener("focusin", (event) => {
+      if (disclosure.open && event.target instanceof Node && !header.contains(event.target)) close();
+    });
+    panel.addEventListener("click", (event) => {
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a") : null;
       if (!link) return;
-      setOpen(false);
-      const href = link.getAttribute('href');
-      const destination = href?.startsWith('#') ? document.getElementById(href.slice(1)) : null;
-      if (destination) {
-        const previousTabindex = destination.getAttribute('tabindex');
-        destination.setAttribute('tabindex', '-1');
-        destination.focus({ preventScroll: true });
-        destination.addEventListener('blur', () => {
-          if (previousTabindex === null) destination.removeAttribute('tabindex');
-          else destination.setAttribute('tabindex', previousTabindex);
+      const url = new URL(link.href);
+      const target = url.origin === location.origin && url.pathname === location.pathname && url.hash
+        ? document.getElementById(decodeURIComponent(url.hash.slice(1))) : null;
+      close(!target);
+      if (target instanceof HTMLElement) {
+        const previous = target.getAttribute("tabindex");
+        if (previous === null) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+        target.addEventListener("blur", () => {
+          if (previous === null) target.removeAttribute("tabindex");
         }, { once: true });
       }
     });
-    document.addEventListener('click', (event) => {
-      if (!menu.hidden && event.target instanceof Node && !header.contains(event.target)) {
-        setOpen(false, menu.contains(document.activeElement));
-      }
+    const observer = new ResizeObserver(schedule);
+    [header, row, brand, list, contact, announcement].forEach((element) => {
+      if (element) observer.observe(element);
     });
-    const desktop = window.matchMedia('(min-width: 64rem)');
-    desktop.addEventListener('change', () => {
-      if (desktop.matches) {
-        const focusInsideMenu = menu.contains(document.activeElement);
-        setOpen(false);
-        if (focusInsideMenu) header.querySelector<HTMLAnchorElement>('a[href="/"]')?.focus();
-      }
-    });
+    wideViewport.addEventListener("change", schedule);
+    document.fonts.ready.then(schedule);
+    window.addEventListener("scroll", updateGeometry, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
   }
 </script>
