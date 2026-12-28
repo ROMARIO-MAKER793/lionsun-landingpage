@@ -1,0 +1,2 @@
+# Paquete F10 — Plan de implementación y pruebas
+Contiene cuatro documentos de subfase, índice maestro, acta propuesta y este README. Los tres primeros documentos se conservan íntegros; sus decisiones fueron aprobadas posteriormente, según acta. MILE01–04 pendientes. Este ZIP contiene solo F10; requiere contratos F00–F09 y mockups aprobados por separado. No copiar indiscriminadamente al repositorio. No se autoriza ejecución mediante el archivo.

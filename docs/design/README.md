@@ -1,0 +1,2 @@
+# LIONSUN — Paquete F04
+Leer primero F04-07-design-system-maestro-V1.md y F04-07-acta-cierre-propuesta.md. Los cuatro documentos originales contienen el detalle y conservan su estado histórico de propuesta; las 16 decisiones ya ratificadas constan en el maestro. Design Master V1 (ZIP separado) conserva seis mockups, no activos finales. F02 y F03 son fuentes complementarias. No es implementación ni autorización de despliegue.
