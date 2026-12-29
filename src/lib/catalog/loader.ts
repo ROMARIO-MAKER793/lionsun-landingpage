@@ -2,6 +2,7 @@ import { glob } from "astro/loaders";
 import type { Loader } from "astro/loaders";
 import { productSchema } from "./schema";
 import { CatalogValidationError, CatalogValidationSession } from "./validation";
+import { validateProductPhotos } from "./photo-validation.mjs";
 import { catalogBaseDirectory, checkReferenceConfinement, productFolder, removedEntry } from "./reference-safety.mjs";
 
 /** Full relative file path, independent of commercial code and slug. */
@@ -75,6 +76,15 @@ export function createProductLoader(base: string | URL = "./src/content/producto
               severity: "error", blocking: true,
               message: error instanceof Error ? error.message : "Unsafe reference",
             }]);
+          }
+          if (parsed.status !== "draft") {
+            try { await validateProductPhotos(root, options.filePath, parsed.images); }
+            catch (error) {
+              throw new CatalogValidationError([{
+                entry: options.id, field: "images", rule: "photo-integrity", severity: "error", blocking: true,
+                message: error instanceof Error ? error.message : "Invalid declared photograph",
+              }]);
+            }
           }
           if (parsed.status === "draft") context.logger.info(options.id + ": draft validated; kept out of the content store.");
           return context.parseData(options);

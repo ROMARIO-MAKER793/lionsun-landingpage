@@ -1,0 +1,54 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import { responsiveImageOptions, type ImageUse } from "../../lib/media/image-options";
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  use?: ImageUse;
+  critical?: boolean;
+  fallback?: ImageMetadata;
+  sizes?: string;
+}
+const { src, alt, use = "editorial", critical = false, fallback, sizes } = Astro.props;
+if (!alt.trim()) throw new Error("ResponsiveImage requires descriptive alternative text");
+const options = responsiveImageOptions(src, use);
+---
+<span class:list={["media-frame", `media-${use}`]} data-media-frame>
+  <Image src={src} alt={alt} {...options} sizes={sizes ?? options.sizes} priority={critical} loading={critical ? "eager" : "lazy"} decoding="async" data-media-primary />
+  <span class="media-backup" role="img" aria-label={`${alt}. Imagen no disponible.`}>
+    {fallback && <Image src={fallback} alt="" width={Math.min(480, fallback.width)} format="webp" loading="lazy" data-media-backup />}
+    <span class="media-message">Imagen no disponible.</span>
+  </span>
+</span>
+<style>
+  .media-frame { display: block; position: relative; overflow: hidden; background: #f4f5f7; }
+  .media-frame > img { display: block; width: 100%; height: auto; }
+  .media-card { aspect-ratio: 3 / 4; border-radius: 4px; }
+  .media-detail { aspect-ratio: 3 / 4; border-radius: 4px; }
+  .media-card > img, .media-detail > img { height: 100%; object-fit: contain; }
+  .media-backup { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; color: #142940; }
+  .media-backup img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .media-backup:has(img) .media-message { display: none; }
+  [data-failed] > img { visibility: hidden; }
+  [data-failed] > .media-backup { display: flex; }
+  [data-backup-failed] .media-backup img { display: none; }
+  [data-backup-failed] .media-message { display: block; }
+  @media (min-width: 1024px) { .media-detail { aspect-ratio: 4 / 5; } }
+</style>
+<script>
+  function handleMediaFailure(image: HTMLImageElement) {
+    const frame = image.closest<HTMLElement>("[data-media-frame]");
+    if (!frame) return;
+    if (image.hasAttribute("data-media-primary")) {
+      frame.dataset.failed = "";
+      image.setAttribute("aria-hidden", "true");
+    } else if (image.hasAttribute("data-media-backup")) frame.dataset.backupFailed = "";
+  }
+  document.addEventListener("error", (event) => {
+    if (event.target instanceof HTMLImageElement) handleMediaFailure(event.target);
+  }, true);
+  document.querySelectorAll<HTMLImageElement>("[data-media-frame] img").forEach((image) => {
+    if (image.complete && image.naturalWidth === 0) handleMediaFailure(image);
+  });
+</script>
