@@ -1,0 +1,102 @@
+---
+import Container from '@/components/common/Container.astro';
+import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
+import Icon from '@/components/Icon.astro';
+import type { ImageMetadata } from 'astro';
+import overview from '@/assets/images/products/tobilleraVaronFelpa.png';
+import heel from '@/assets/images/products/taloneraVaron.png';
+const definitive=import.meta.glob<{default:ImageMetadata}>('/src/assets/images/quality/calidad-0[1-4].webp',{eager:true});
+// PO: neutral content for 01/02/04 pending commercial approval; 03 retains RF-02.
+// Replace these definitions and the four assets without changing the component structure.
+const scenes=[
+ {id:'01',title:'Escena 01',text:'Contenido definitivo pendiente de aprobación.',image:overview,alt:'Vista general provisional de medias LIONSUN',pending:true},
+ {id:'02',title:'Escena 02',text:'Contenido definitivo pendiente de aprobación.',image:undefined,alt:'',pending:true},
+ {id:'03',title:'Talón y puntera.',text:'Talón y puntera de la media.',image:heel,alt:'Vista general provisional de medias LIONSUN que incluye talón y puntera',pending:false},
+ {id:'04',title:'Escena 04',text:'Contenido definitivo pendiente de aprobación.',image:undefined,alt:'',pending:true},
+].map(scene=>({...scene,image:definitive[`/src/assets/images/quality/calidad-${scene.id}.webp`]?.default??scene.image}));
+---
+<section id="calidad" class="quality-section" aria-labelledby="quality-title" data-quality>
+  <Container>
+    <h2 id="quality-title" class="text-eyebrow"><Icon name="quality" class="quality-icon" /> Calidad en cada detalle</h2>
+    <div class="quality-viewport" data-quality-viewport>
+      {scenes.map((scene,index)=><article class="quality-scene" data-quality-scene data-active={index===0||undefined} aria-labelledby={`quality-scene-${scene.id}`}>
+        <div class="quality-photo">
+          {scene.image ? <ResponsiveImage src={scene.image} alt={scene.alt || `Fotografía de la escena ${scene.id} de Calidad`} use="detail" sizes="(min-width:1024px) 50vw, 100vw" /> : <div class="quality-photo-pending"><span>Escena {scene.id}</span><p>Fotografía específica pendiente.</p></div>}
+          {scene.image && !definitive[`/src/assets/images/quality/calidad-${scene.id}.webp`] && <p class="quality-photo-caption">Vista general provisional.</p>}
+        </div>
+        <div class="quality-copy">
+          <p class="quality-number">{scene.id} / 04</p>
+          <h3 id={`quality-scene-${scene.id}`}>{scene.title}</h3>
+          <p>{scene.text}</p>
+          {scene.pending && <p class="quality-pending">Contenido comercial pendiente.</p>}
+        </div>
+      </article>)}
+    </div>
+    <div class="quality-controls" data-quality-controls hidden>
+      <div class="quality-indicators" role="group" aria-label="Elegir escena de Calidad">{scenes.map((scene,i)=><button type="button" data-quality-index={i} aria-label={`Escena ${scene.id}: ${scene.title}`} aria-pressed={i===0}><span></span></button>)}</div>
+      <div class="quality-arrows"><button type="button" data-quality-prev aria-label="Escena anterior">&#8592;</button><span aria-live="polite" data-quality-status>01 / 04</span><button type="button" data-quality-next aria-label="Escena siguiente">&#8594;</button></div>
+    </div>
+    <a href="#fabricacion" class="quality-discover">Sigue descubriendo <span aria-hidden="true">&#8964;</span></a>
+  </Container>
+</section>
+<style>
+.quality-section { background:var(--color-navy); color:var(--color-white); padding-block:var(--space-8) var(--space-4); }
+h2 { text-transform:uppercase; letter-spacing:.25em; margin:0 0 var(--space-4); }
+h2::after { content:''; display:block; background:var(--color-accent-light); width:3.5rem; height:3px; margin-top:var(--space-3); }
+.quality-viewport { display:grid; }
+.quality-scene { display:grid; gap:var(--space-4); min-width:0; margin-bottom:var(--space-6); }
+[data-enhanced] .quality-scene { grid-area:1 / 1; margin-bottom:0; }
+[data-enhanced] .quality-scene:not([data-active]) { visibility:hidden; pointer-events:none; }
+.quality-photo { min-width:0; align-self:center; position:relative; aspect-ratio:4 / 3; }
+.quality-photo :global(.media-frame) { background:transparent; position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; }
+.quality-photo:has(.quality-photo-pending) { aspect-ratio:auto; block-size:auto; }
+.quality-photo-pending { min-block-size:calc((100vw - 2 * var(--layout-gutter)) * .75); display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid var(--color-steel); color:var(--color-sand); text-align:center; padding:var(--space-6); box-sizing:border-box; }
+.quality-photo-pending span { font-size:var(--text-product); font-style:italic; font-weight:800; }
+.quality-photo-caption { position:absolute; bottom:0; inset-inline-start:0; max-width:100%; padding:var(--space-1) var(--space-2); font-size:.75rem; color:var(--color-white); background:var(--color-navy); margin:var(--space-2) 0; }
+.quality-copy { align-self:center; min-width:0; }
+.quality-number { color:var(--color-accent-light); font-size:.875rem; letter-spacing:.22em; }
+h3 { font-size:var(--text-section); font-style:italic; text-transform:uppercase; line-height:1.05; font-weight:800; letter-spacing:-.02em; margin:var(--space-3) 0; max-width:16ch; overflow-wrap:anywhere; }
+.quality-copy > p { max-width:35ch; }
+.quality-pending { color:var(--color-sand); font-size:.75rem; }
+.quality-controls { margin-top:var(--space-3); max-width:24rem; }
+.quality-controls[hidden] { display:none; }
+.quality-indicators { display:flex; gap:var(--space-2); }
+.quality-indicators button { background:transparent; border:0; padding:0; flex:1; min-width:44px; min-height:44px; cursor:pointer; }
+.quality-indicators span { display:block; height:3px; width:100%; background:var(--color-line); }
+.quality-indicators [aria-pressed="true"] span { background:var(--color-accent-light); }
+.quality-arrows { display:flex; align-items:center; justify-content:space-between; }
+.quality-arrows button { width:44px; height:44px; border:1px solid var(--color-line); border-radius:50%; background:transparent; color:var(--color-white); cursor:pointer; font-size:1.5rem; }
+.quality-arrows button:disabled { opacity:.4; cursor:default; }
+.quality-arrows span { font-size:.75rem; letter-spacing:.2em; }
+.quality-discover { display:flex; flex-direction:column; align-items:center; gap:var(--space-1); margin-top:var(--space-4); color:var(--color-white); min-height:44px; text-transform:uppercase; font-size:.625rem; letter-spacing:.25em; text-decoration:none; }
+.quality-discover span { font-size:1.75rem; }
+@media(min-width:768px) { .quality-scene { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; column-gap:var(--space-16); } .quality-photo { aspect-ratio:4/5; } .quality-photo-pending { min-block-size:calc((100vw - 2 * var(--layout-gutter) - var(--space-16)) * .625); } .quality-controls { margin-inline-start:calc(50% + var(--space-8)); } }
+@media(min-width:768px) { h2 { margin-inline-start:calc(50% + var(--space-8)); } }
+@media(prefers-reduced-motion:no-preference) { [data-enhanced] .quality-scene[data-active] { animation:scene-in 250ms var(--ease-standard); } @keyframes scene-in { from { opacity:.75; } to { opacity:1; } } }
+@media(min-width:1024px) {
+ .quality-section { padding-block:var(--space-6) var(--space-3); }
+ .quality-photo { aspect-ratio:auto; block-size:clamp(12rem,calc(100svh - var(--site-navigation-block-size,4rem) - 24rem),24rem); }
+ .quality-photo-pending { min-block-size:clamp(12rem,calc(100svh - var(--site-navigation-block-size,4rem) - 24rem),24rem); }
+ .quality-controls { margin-top:calc(-1 * clamp(0px,calc((100svh - 48rem) / 2),4rem)); }
+ .quality-discover { margin-top:var(--space-2); }
+}
+:global(.quality-icon) { display:inline; width:1.25em; height:1.25em; vertical-align:middle; margin-right:var(--space-2); }
+</style>
+<script>
+const quality=document.querySelector<HTMLElement>('[data-quality]');
+const scenes=Array.from(quality?.querySelectorAll<HTMLElement>('[data-quality-scene]')??[]);
+const controls=quality?.querySelector<HTMLElement>('[data-quality-controls]');
+const previous=quality?.querySelector<HTMLButtonElement>('[data-quality-prev]');
+const next=quality?.querySelector<HTMLButtonElement>('[data-quality-next]');
+const indicators=Array.from(quality?.querySelectorAll<HTMLButtonElement>('[data-quality-index]')??[]);
+const status=quality?.querySelector<HTMLElement>('[data-quality-status]');
+if(quality&&scenes.length&&controls&&previous&&next&&status) {
+ let active=0;
+ const select=(index:number)=>{active=Math.max(0,Math.min(scenes.length-1,index));scenes.forEach((scene,i)=>{scene.toggleAttribute('data-active',i===active);scene.inert=i!==active;scene.setAttribute('aria-hidden',String(i!==active));});indicators.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===active)));previous.disabled=active===0;next.disabled=active===scenes.length-1;status.textContent=String(active+1).padStart(2,'0')+' / 04';};
+ quality.dataset.enhanced='true';controls.hidden=false;select(0);
+ previous.addEventListener('click',()=>select(active-1));next.addEventListener('click',()=>select(active+1));indicators.forEach((button,i)=>button.addEventListener('click',()=>select(i)));
+ let start:{x:number;y:number}|undefined;
+ quality.addEventListener('touchstart',e=>{const t=e.touches[0];start={x:t.clientX,y:t.clientY};},{passive:true});
+ quality.addEventListener('touchend',e=>{if(!start)return;const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)select(active+(dx<0?1:-1));start=undefined;},{passive:true});
+}
+</script>

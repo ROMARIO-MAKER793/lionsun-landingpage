@@ -5,18 +5,22 @@
 
 /* F04: canonical V2 tokens. Static keeps unused tokens available to later blocks. */
 @theme static {
-  --color-brand: #0056B8;
-  --color-brand-deep: #07366D;
-  --color-navy: #071D39;
-  --color-accent-light: #4CB9F2;
-  --color-ink: #10243B;
+  --color-brand: #111C30;
+  --color-brand-deep: #111C30;
+  --color-navy: #10151D;
+  --color-accent-light: #DFCBB8;
+  --color-ink: #111C30;
   --color-muted: #536171;
-  --color-canvas: #F5F5F3;
+  --color-canvas: #FAF8F5;
+  --color-ivory: #F2EBE3;
+  --color-sand: #DFCBB8;
+  --color-steel: #38677E;
+  --color-whatsapp-icon: #25D366;
   --color-white: #FFFFFF;
-  --color-footer: #080B10;
-  --color-line: #D3D9DF;
+  --color-footer: #10151D;
+  --color-line: #DFCBB8;
   /* Contact actions only; product colours belong to product data. */
-  --color-whatsapp: #087A36;
+  --color-whatsapp: #38677E;
 
   /* BaseLayout loads normal 100-900; the import above adds real italic. */
   --font-heading: "Montserrat Variable", sans-serif;
@@ -113,22 +117,22 @@
 
   /* Temporary V1 scales preserve existing components, gradients and CTA contrast.
      New V2 components must use semantic tokens, not these migration names. */
-  --brand-950: #03182f;
-  --brand-900: #05294f;
-  --brand-800: #073a70;
-  --brand-700: #075aa5;
-  --accent-600: #087dcc;
-  --accent-500: #0799f3;
-  --accent-400: #27adff;
-  --accent-300: #74cdff;
+  --brand-950: var(--color-navy);
+  --brand-900: var(--color-brand-deep);
+  --brand-800: var(--color-brand);
+  --brand-700: var(--color-steel);
+  --accent-600: var(--color-steel);
+  --accent-500: var(--color-steel);
+  --accent-400: var(--color-sand);
+  --accent-300: var(--color-sand);
   --neutral-50: #f8fafc;
   --neutral-100: #f1f5f9;
   --neutral-200: #e2e8f0;
   --neutral-500: #64748b;
   --neutral-700: #334155;
   --neutral-900: #0f172a;
-  --legacy-whatsapp-base: #25d366;
-  --legacy-whatsapp-hover: #1ebe5d;
+  --legacy-whatsapp-base: var(--color-steel);
+  --legacy-whatsapp-hover: var(--color-ink);
   --color-primary: var(--brand-900);
   --color-primary-dark: var(--brand-950);
   --color-accent: var(--accent-500);
@@ -189,7 +193,7 @@
     font-size: 1rem;
     line-height: var(--text-body--line-height);
     color: var(--color-ink);
-    background: var(--color-white);
+    background: var(--color-canvas);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -246,3 +250,6 @@
 html[data-navigation-fixed] {
   scroll-padding-block-start: calc(var(--site-navigation-block-size, 4rem) + var(--site-navigation-top, 0px) + var(--space-4));
 }
+
+/* Landing destinations clear the fixed navigation, including legacy aliases. */
+:where(main section[id], main .legacy-anchor[id]) { scroll-margin-block-start: calc(var(--site-navigation-block-size, 4rem) + var(--space-4)); }

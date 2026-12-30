@@ -1,300 +1,46 @@
 ---
-import { Image } from "astro:assets";
-import { getWhatsAppLink } from "@/config/contact";
-
-import Container  from "../common/Container.astro";
-import Icon from "@/components/Icon.astro";
-import warehouseImage from "@/assets/images/wholesale/lionsun-warehouse.png";
-
-const benefits = [
-  {
-    title: "Fabricación propia",
-    icon: "factory",
-  },
-  {
-    title: "Venta por mayor y menor",
-    icon: "wholesale",
-  },
-  {
-    title: "Envíos a todo el Perú",
-    icon: "shipping",
-  },
-  {
-    title: "Atención directa",
-    icon: "support",
-  },
-] as const;
-
+import type { ImageMetadata } from 'astro';
+import Container from '@/components/common/Container.astro';
+import Icon from '@/components/Icon.astro';
+import ActionLink from '@/components/ui/ActionLink.astro';
+import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
+import provisional from '@/assets/images/wholesale/lionsun-warehouse.png';
+import { getWhatsAppLink } from '@/config/contact';
+const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/wholesale/mayoristas.webp', { eager:true });
+const photo = assets['/src/assets/images/wholesale/mayoristas.webp']?.default ?? provisional;
+const benefits = [{ icon:'box', label:'Compra por docena' }, { icon:'design', label:'Variedad de modelos' }, { icon:'support', label:'Atención directa' }] as const;
 ---
-
-<section
-  id="mayoristas"
-  class="bg-neutral-50 py-8 sm:py-10 lg:py-12"
-  aria-labelledby="wholesale-title"
->
-  <Container>
-    <div
-      class="
-        overflow-hidden 
-        bg-white
-        lg:grid lg:grid-cols-[1.05fr_0.95fr]
-      "
-    >
-      <!-- Contenido -->
-      <div
-        class="
-          relative z-10
-          px-5 py-8
-          sm:px-8 sm:py-10
-          lg:px-10 lg:py-12
-          xl:px-12
-        "
-      >
-        <p
-          class="
-            text-[11px] font-semibold uppercase
-            tracking-[0.28em] text-brand-700
-          "
-        >
-          Compra por mayor y menor
-        </p>
-
-        <h2
-          id="wholesale-title"
-          class="
-            mt-2 max-w-xl
-            font-heading text-3xl font-black italic uppercase
-            leading-[0.95] tracking-tight text-brand-950
-            sm:text-4xl
-            lg:text-[2.7rem]
-          "
-        >
-          Medias para
-          <span class="block text-accent-500">
-            tu negocio o para ti.
-          </span>
-        </h2>
-
-        <p
-          class="
-            mt-5 max-w-xl
-            text-sm leading-6 text-neutral-600
-            sm:text-base sm:leading-7
-          "
-        >
-          Contamos con amplio stock, variedad de modelos y colores,
-          con atención directa y envíos a todo el Perú.
-        </p>
-
-        <!-- Beneficios -->
-        <ul
-          class="
-            mt-7 grid grid-cols-2
-            gap-x-4 gap-y-5
-            lg:grid-cols-4 lg:gap-0
-          "
-        >
-          {
-            benefits.map((benefit) => (
-              <li
-                class="
-                  flex min-w-0 items-center gap-2.5
-                  lg:flex-col lg:items-start
-                  lg:border-r lg:border-neutral-200
-                  lg:px-4
-                  lg:first:pl-0
-                  lg:last:border-r-0
-                "
-              >
-                <Icon
-                  name={benefit.icon}
-                  class="h-6 w-6 shrink-0 text-accent-600"
-                />
-
-                <p
-                  class="
-                    text-xs font-bold leading-tight
-                    text-brand-950
-                  "
-                >
-                  {benefit.title}
-                </p>
-              </li>
-            ))
-          }
-        </ul>
-
-        <!-- CTA -->
-        
-        <a
-        href={getWhatsAppLink({ kind: "wholesale" })}
-        class="
-            mt-8 inline-flex
-            items-center justify-center gap-3
-            rounded-md bg-whatsapp-500
-            px-5 py-3.5
-            text-sm font-bold text-brand-950
-            transition duration-300
-            hover:-translate-y-0.5
-            hover:bg-whatsapp-600
-            focus-visible:outline-2
-            focus-visible:outline-offset-4
-            focus-visible:outline-brand-950
-            sm:px-6
-        "
-        aria-label="Cotizar medias por WhatsApp"
-        >
-        Cotizar por WhatsApp
-        <span aria-hidden="true">→</span>
-        </a>
-
-        </div> <!-- termina CONTENIDO -->
-
-        <!-- Transición LIONSUN móvil -->
-        <div
-        class="
-            relative h-[72px] w-full
-            overflow-hidden bg-white
-            lg:hidden
-        "
-        aria-hidden="true"
-        >
-        <!-- Plano principal -->
-        <div
-            class="absolute inset-0 bg-accent-500"
-            style="
-            clip-path: polygon(
-                0 82%,
-                100% 18%,
-                100% 100%,
-                0 100%
-            );
-            "
-        ></div>
-
-        <!-- Plano secundario -->
-        <div
-            class="
-            absolute bottom-0 right-0
-            h-full w-[68%]
-            bg-accent-600/55
-            "
-            style="
-            clip-path: polygon(
-                42% 62%,
-                100% 22%,
-                100% 100%,
-                0 100%
-            );
-            "
-        ></div>
-
-        <!-- Acento claro -->
-        <div
-            class="
-            absolute bottom-0 right-0
-            h-full w-[38%]
-            bg-accent-400/35
-            "
-            style="
-            clip-path: polygon(
-                52% 55%,
-                100% 35%,
-                100% 100%,
-                0 100%
-            );
-            "
-        ></div>
-        </div>
-        <!-- Imagen almacén -->
-        <!-- Composición visual almacén -->
-        <div
-            class="
-                relative
-                min-h-[330px]
-                overflow-hidden
-                sm:min-h-[400px]
-                lg:min-h-full
-            "
-            >
-            <!-- Fotografía -->
-            <Image
-                src={warehouseImage}
-                alt="Almacén de LIONSUN con stock de medias listas para distribución"
-                class="
-                absolute inset-0
-                h-full w-full object-cover
-                "
-                loading="lazy"
-            />
-
-
-        <!-- ========================= -->
-        <!-- GEOMETRÍA DESKTOP -->
-        <!-- ========================= -->
-
-        <!-- Plano principal -->
-        <div
-            class="
-            pointer-events-none absolute
-            inset-y-0 left-0 z-10
-            hidden w-[125px]
-            bg-accent-500
-            lg:block
-            "
-            style="
-            clip-path: polygon(
-                0 0,
-                100% 0,
-                46% 48%,
-                100% 100%,
-                0 100%
-            );
-            "
-            aria-hidden="true"
-        ></div>
-
-        <!-- Plano oscuro -->
-        <div
-            class="
-            pointer-events-none absolute
-            inset-y-0 left-0 z-20
-            hidden w-[82px]
-            bg-accent-600/65
-            lg:block
-            "
-            style="
-            clip-path: polygon(
-                0 18%,
-                100% 0,
-                45% 50%,
-                100% 100%,
-                0 82%
-            );
-            "
-            aria-hidden="true"
-        ></div>
-
-        <!-- Acento claro -->
-        <div
-            class="
-            pointer-events-none absolute
-            bottom-0 left-0 z-30
-            hidden h-[45%] w-[105px]
-            bg-accent-400/35
-            lg:block
-            "
-            style="
-            clip-path: polygon(
-                0 45%,
-                100% 0,
-                55% 100%,
-                0 100%
-            );
-            "
-            aria-hidden="true"
-        ></div>
-        </div>
+<section id="mayoristas" class="wholesale" aria-labelledby="wholesale-title">
+  <Container class="wholesale-grid">
+    <figure class="wholesale-photo">
+      <ResponsiveImage src={photo} alt="Estanterías con paquetes de medias en la imagen de Mayoristas" sizes="(min-width:1024px) 50vw, 100vw" />
+      {photo === provisional && <figcaption>Imagen provisional de Mayoristas.</figcaption>}
+    </figure>
+    <div class="wholesale-copy">
+      <p class="wholesale-eyebrow text-eyebrow">Soluciones mayoristas</p>
+      <h2 id="wholesale-title">Haz crecer tu negocio con <span>LIONSUN.</span></h2>
+      <ul class="wholesale-benefits">
+        {benefits.map(benefit => <li><Icon name={benefit.icon} /><span>{benefit.label}</span></li>)}
+      </ul>
+      <ActionLink href={getWhatsAppLink({kind:'wholesale'})} label="Cotizar por WhatsApp" class="wholesale-contact" target="_blank"><Icon name="whatsapp" slot="icon" /></ActionLink>
     </div>
   </Container>
 </section>
+<style>
+  .wholesale { background:var(--color-ivory); color:var(--color-ink); padding-block:var(--space-8); }
+  :global(.wholesale-grid) { display:grid; gap:var(--space-6); align-items:center; }
+  .wholesale-photo, .wholesale-copy { min-width:0; }
+  .wholesale-photo { margin:0; }
+  .wholesale-photo :global(.media-frame) { border-radius:var(--radius-photo); background:var(--color-sand); }
+  figcaption { margin-top:var(--space-2); font-size:.75rem; color:var(--color-muted); }
+  .wholesale-eyebrow { text-transform:uppercase; letter-spacing:.2em; margin:0 0 var(--space-3); }
+  .wholesale-eyebrow::after { content:''; display:block; width:3.5rem; height:3px; margin-top:var(--space-2); background:var(--color-steel); }
+  h2 { font-size:var(--text-section); font-style:italic; font-weight:800; line-height:1.08; letter-spacing:-.025em; margin:0; max-width:20ch; overflow-wrap:anywhere; }
+  h2 span { color:var(--color-steel); }
+  .wholesale-benefits { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:var(--space-4); list-style:none; padding:0; margin:var(--space-6) 0; }
+  .wholesale-benefits li { min-width:0; display:flex; flex-direction:column; gap:var(--space-2); font-size:var(--text-meta); font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+  .wholesale-benefits :global(svg) { width:1.75rem; height:1.75rem; color:var(--color-steel); }
+  .wholesale-copy :global(.wholesale-contact) { --action-background:var(--color-steel); --action-border:var(--color-steel); border-radius:var(--radius-xl); }
+  .wholesale-copy :global(.wholesale-contact svg) { color:var(--color-whatsapp-icon); }
+  @media(min-width:1024px) { :global(.wholesale-grid) { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--space-12); } }
+</style>

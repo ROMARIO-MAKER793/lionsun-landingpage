@@ -1,0 +1,104 @@
+---
+import type { ImageMetadata } from 'astro';
+import Container from '@/components/common/Container.astro';
+import Icon from '@/components/Icon.astro';
+import ManualVideo from '@/components/media/ManualVideo.astro';
+import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
+import provisional from '@/assets/images/factory/lionsun-factory.png';
+
+interface Props {
+  video?: {
+    src: string;
+    captions?: { src: string; lang: string; label: string };
+    chapters?: { title: string; time: number }[];
+  };
+}
+const { video: configuration } = Astro.props;
+const video = configuration?.src ? configuration : undefined;
+const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/images/factory/fabricacion-{poster,01,02,03,04}.webp', { eager: true });
+const photos = ['01', '02', '03', '04'].flatMap(id => {
+  const image = assets[`/src/assets/images/factory/fabricacion-${id}.webp`]?.default;
+  return image ? [{ image, alt: `Fotografía de fabricación ${id}` }] : [];
+});
+const poster = assets['/src/assets/images/factory/fabricacion-poster.webp']?.default ?? photos[0]?.image ?? provisional;
+const additionalPhotos = photos.filter(photo => photo.image !== poster);
+const chapters = video?.chapters ?? [];
+if (chapters.some((chapter, i) => !chapter.title.trim() || !Number.isFinite(chapter.time) || chapter.time < 0 || (i > 0 && chapter.time <= chapters[i - 1].time))) {
+  throw new Error('Los capítulos de Fabricación requieren títulos y tiempos reales en orden ascendente.');
+}
+const benefits = [{ icon: 'factory', label: 'Producción propia' }, { icon: 'design', label: 'Cuidado en cada proceso' }, { icon: 'box', label: 'Abastecimiento mayorista' }] as const;
+---
+<section id="fabricacion" class="fabrication" aria-labelledby="fabrication-title" data-fabrication>
+  <span id="nosotros" class="legacy-anchor" aria-hidden="true"></span>
+  <Container class="fabrication-grid">
+    <div class="fabrication-copy">
+      <p class="text-eyebrow fabrication-eyebrow">Fabricación peruana</p>
+      <h2 id="fabrication-title">Del hilo a <span>cada paso.</span></h2>
+      <p class="fabrication-description">Descubre cómo fabricamos nuestras medias. Calidad peruana desde el origen.</p>
+      {video && <button type="button" class="fabrication-start" data-fabrication-start>Ver nuestra historia <span aria-hidden="true">&#8594;</span></button>}
+      <ul class="fabrication-benefits">
+        {benefits.map(benefit => <li><Icon name={benefit.icon} /><span>{benefit.label}</span></li>)}
+      </ul>
+    </div>
+    <div class="fabrication-media">
+      <figure>
+        <ManualVideo src={video?.src} poster={poster} description="Maquinaria textil en la vista de fabricación" captions={video?.captions} />
+        {poster === provisional && <figcaption>Imagen provisional de fabricación.</figcaption>}
+      </figure>
+      {video && chapters.length > 0 && <ol class="fabrication-chapters" aria-label="Capítulos del video de fabricación">
+        {chapters.map(chapter => <li><button type="button" data-fabrication-time={chapter.time}>{chapter.title}</button></li>)}
+      </ol>}
+      {additionalPhotos.length > 0 && <ul class="fabrication-photos" aria-label="Vistas de fabricación">
+        {additionalPhotos.map(photo => <li><ResponsiveImage src={photo.image} alt={photo.alt} sizes="(min-width:1024px) 15vw, 45vw" /></li>)}
+      </ul>}
+    </div>
+  </Container>
+  <p class="fabrication-signature">Fabricación propia · Hecho en Perú</p>
+</section>
+<style>
+  .fabrication { position:relative; background:var(--color-canvas); color:var(--color-ink); padding-block:var(--space-8) var(--space-4); }
+  .legacy-anchor { position:absolute; top:0; }
+  :global(.fabrication-grid) { display:grid; gap:var(--space-6); align-items:center; }
+  .fabrication-copy, .fabrication-media { min-width:0; }
+  .fabrication-eyebrow { text-transform:uppercase; letter-spacing:.2em; margin:0 0 var(--space-3); }
+  .fabrication-eyebrow::after { content:''; display:block; width:3.5rem; height:3px; margin-top:var(--space-2); background:var(--color-sand); }
+  h2 { font-size:var(--text-section); font-style:italic; font-weight:800; line-height:1.05; letter-spacing:-.035em; text-transform:uppercase; margin:0; max-width:13ch; overflow-wrap:anywhere; }
+  h2 span { color:var(--color-steel); }
+  .fabrication-description { font-size:var(--text-body); line-height:1.5; max-width:34ch; margin:var(--space-3) 0 0; }
+  .fabrication-benefits { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,6rem),1fr)); gap:var(--space-3); list-style:none; margin:var(--space-6) 0 0; padding:0; }
+  .fabrication-benefits li { min-width:0; display:flex; flex-direction:column; gap:var(--space-2); font-size:.75rem; line-height:1.4; overflow-wrap:anywhere; }
+  .fabrication-benefits :global(svg) { width:1.75rem; height:1.75rem; }
+  figure { margin:0; }
+  .fabrication-media :global(.media-frame) { border-radius:var(--radius-photo); background:var(--color-ivory); }
+  figcaption { margin-top:var(--space-2); font-size:.75rem; color:var(--color-muted); }
+  .fabrication-photos, .fabrication-chapters { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr)); gap:var(--space-2); list-style:none; padding:0; margin:var(--space-3) 0 0; }
+  .fabrication-photos li, .fabrication-chapters li { min-width:0; }
+  button { min-height:var(--target-size); min-width:var(--target-size); max-width:100%; padding:var(--space-2) var(--space-3); border:1px solid var(--color-steel); border-radius:var(--radius-photo); color:var(--color-ink); background:transparent; font:inherit; cursor:pointer; overflow-wrap:anywhere; }
+  button:disabled { opacity:.5; cursor:default; }
+  .fabrication-start { margin-top:var(--space-4); }
+  .fabrication-signature { text-align:center; margin:var(--space-6) var(--layout-gutter) 0; font-size:.625rem; font-weight:700; letter-spacing:.2em; text-transform:uppercase; overflow-wrap:anywhere; }
+  @media(min-width:1024px) { :global(.fabrication-grid) { grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr); gap:var(--space-8); } }
+</style>
+<script>
+  const section = document.querySelector<HTMLElement>('[data-fabrication]');
+  const video = section?.querySelector<HTMLVideoElement>('video');
+  if (section && video) {
+    const chapters = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-fabrication-time]'));
+    const start = section.querySelector<HTMLButtonElement>('[data-fabrication-start]');
+    let pendingTime: number | undefined;
+    const seek = (time: number) => {
+      if (!video.hidden) video.currentTime = time;
+    };
+    chapters.forEach(button => button.addEventListener('click', () => {
+      const time = Number(button.dataset.fabricationTime);
+      if (video.readyState > 0) seek(time);
+      else { pendingTime = time; if (video.networkState === HTMLMediaElement.NETWORK_EMPTY) video.load(); }
+    }));
+    video.addEventListener('loadedmetadata', () => { if (pendingTime !== undefined) { seek(pendingTime); pendingTime = undefined; } });
+    start?.addEventListener('click', () => { video.focus(); void video.play().catch(() => {}); });
+    const disable = () => { chapters.forEach(button => { button.disabled = true; }); if (start) start.hidden = true; };
+    video.addEventListener('error', disable);
+    video.querySelector('source')?.addEventListener('error', disable);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) video.pause(); });
+  }
+</script>

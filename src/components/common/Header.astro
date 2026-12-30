@@ -2,25 +2,26 @@
 import Container from "@/components/common/Container.astro";
 import ActionLink from "@/components/ui/ActionLink.astro";
 import { getWhatsAppLink } from "@/config/contact";
+import Icon from "@/components/Icon.astro";
 
 // Target contract retained here; pending destinations are never exposed as links.
 const navigationTargets = [
   { label: "Inicio", href: "/", available: true },
   { label: "Catálogo", href: "/catalogo", available: false },
-  { label: "Calidad", href: "/#calidad", available: false },
-  { label: "Fabricación", href: "/#fabricacion", available: false },
+  { label: "Calidad", href: "/#calidad", available: true },
+  { label: "Fabricación", href: "/#fabricacion", available: true },
   { label: "Mayoristas", href: "/#mayoristas", available: true },
 ];
 const navigation = [
   navigationTargets[0],
-  { label: "Productos", href: "/#productos-destacados", available: true },
+  { label: "Colecciones", href: "/#colecciones", available: true },
   ...navigationTargets.slice(1).filter((item) => item.available),
 ];
 const wholesaleLink = getWhatsAppLink({ kind: "wholesale" });
 const isLanding = Astro.url.pathname === "/";
 ---
 
-<header data-lionsun-header data-scrolled="false">
+<header data-lionsun-header data-scrolled="false" data-hero-overlay={isLanding || undefined}>
   <Container class="navigation-row">
     <a class="navigation-brand" href="/" aria-label="LIONSUN — Inicio" data-navigation-brand>LIONSUN</a>
     <nav class="navigation-desktop" aria-label="Navegación principal" data-navigation-desktop>
@@ -31,7 +32,7 @@ const isLanding = Astro.url.pathname === "/";
       </ul>
     </nav>
     <div class="navigation-desktop-contact" data-navigation-contact>
-      <ActionLink href={wholesaleLink} label="Cotizar por WhatsApp" tone="dark" target="_blank" style="border-radius: var(--radius-xl);" />
+      <ActionLink href={wholesaleLink} label="Cotizar por WhatsApp" target="_blank" style="border-radius: var(--radius-xl); --action-background:var(--color-steel); --action-border:var(--color-steel);"><Icon name="whatsapp" slot="icon" /></ActionLink>
     </div>
     <details class="navigation-disclosure" data-navigation-disclosure>
       <summary aria-label="Menú principal" aria-controls="mobile-navigation" data-menu-toggle>
@@ -45,7 +46,7 @@ const isLanding = Astro.url.pathname === "/";
             ))}
           </ul>
           <ActionLink href={wholesaleLink} label="Cotizar por mayor" tone="dark" target="_blank"
-            style="--action-background: var(--color-whatsapp); --action-foreground: var(--color-white); --action-border: var(--color-whatsapp); --action-hover-background: var(--color-whatsapp); --action-hover-foreground: var(--color-white); --action-hover-border: var(--color-white);" />
+            style="--action-background: var(--color-whatsapp); --action-foreground: var(--color-white); --action-border: var(--color-whatsapp); --action-hover-background: var(--color-whatsapp); --action-hover-foreground: var(--color-white); --action-hover-border: var(--color-white);"><Icon name="whatsapp" slot="icon" /></ActionLink>
         </Container>
       </nav>
     </details>
@@ -68,8 +69,13 @@ const isLanding = Astro.url.pathname === "/";
     inset-inline: 0;
     top: var(--site-navigation-top, 0px);
   }
-  /* The initial state is also solid until the approved Hero integration in B05. */
+  [data-hero-overlay] { position:fixed; inset-inline:0; top:0; }
+  [data-hero-overlay][data-enhanced][data-scrolled="false"]:not(:has(details[open])) { background:transparent; border-color:transparent; }
+  [data-hero-overlay] + [data-navigation-placeholder] { block-size:0 !important; }
   [data-scrolled="true"] { background-color: var(--color-brand-deep); }
+  [data-hero-overlay][data-enhanced][data-scrolled="false"]:not(:has(details[open])) :is(.navigation-brand, .navigation-desktop a, summary) { color:var(--color-ink); }
+  [data-hero-overlay][data-enhanced][data-scrolled="false"]:not(:has(details[open])) :global(:focus-visible) { outline-color:var(--color-ink); }
+  [data-lionsun-header] :global(.action-link svg) { color:var(--color-whatsapp-icon); }
   :global(.navigation-row) {
     display: flex;
     flex-wrap: wrap;
@@ -146,6 +152,8 @@ const isLanding = Astro.url.pathname === "/";
   .navigation-panel {
     color: var(--color-white);
     background: var(--color-brand-deep);
+    max-block-size: calc(100dvh - 4rem);
+    overflow-y: auto;
     border-block-start: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
   }
   :global(.navigation-panel-content) { display: grid; gap: var(--space-4); padding-block: var(--space-4); }

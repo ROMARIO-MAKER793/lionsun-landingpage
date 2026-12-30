@@ -1,191 +1,98 @@
 ---
-import Container from "@/components/common/Container.astro";
-import {Image} from "astro:assets";
-import heroSocks from "@/assets/images/hero/lionsunHero-Banner.png";
-import Icon from "@/components/Icon.astro";
-
-const benefits = [
-  {
-    title: "Fabricación propia",
-    icon: "factory",
-  },
-  {
-    title: "Venta por mayor y menor",
-    icon: "wholesale",
-  },
-  {
-    title: "Envíos a todo el Perú",
-    icon: "shipping",
-  },
-  {
-    title: "Atención directa",
-    icon: "support",
-  },
-] as const;
+import Container from '@/components/common/Container.astro';
+import ActionLink from '@/components/ui/ActionLink.astro';
+import Icon from '@/components/Icon.astro';
+import { getImage } from 'astro:assets';
+import { responsiveImageOptions } from '@/lib/media/image-options';
+import desktop from '@/assets/images/hero/hero-desktop.webp';
+import mobile from '@/assets/images/hero/hero-mobile.webp';
+import { getWhatsAppLink } from '@/config/contact';
+const large = await getImage({src:desktop,...responsiveImageOptions(desktop,'hero')});
+const small = await getImage({src:mobile,...responsiveImageOptions(mobile,'hero')});
 ---
-
-<section
-  class="relative overflow-hidden bg-brand-950 text-white"
-  aria-labelledby="hero-title"
->
-  <!-- Forma azul decorativa -->
-   <div
-        class="hero-brand-bg pointer-events-none absolute inset-y-0 right-0 hidden w-[64%] lg:block"
-        style="clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%);"
-        aria-hidden="true"
-    ></div>
-
-  <!-- Composición geométrica móvil -->
-<div
-  class="
-    pointer-events-none absolute
-    bottom-[72px] left-0 z-0
-    h-[250px] w-full
-    overflow-hidden
-    lg:hidden
-  "
-  aria-hidden="true"
->
-  <!-- Azul principal -->
-  <div
-    class="hero-brand-bg absolute inset-0"
-    style="clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 100%);"
-  ></div>
-
-  <!-- Plano azul secundario -->
-  <div
-    class="
-      absolute bottom-0 right-0
-      h-[78%] w-[70%]
-      bg-accent-600/45
-    "
-    style="clip-path: polygon(38% 0, 100% 18%, 100% 100%, 0 100%);"
-  ></div>
-
-  <!-- Plano azul claro -->
-  <div
-    class="
-      absolute bottom-0 right-0
-      h-[48%] w-full
-      bg-accent-400/25
-    "
-    style="clip-path: polygon(58% 0, 100% 25%, 100% 100%, 28% 100%);"
-  ></div>
-</div>
-
-  <!-- Imagen del producto como capa visual -->
-<div
-  class="pointer-events-none absolute bottom-[72px] left-1/2  z-10 h-[250px] w-[360px] 
-  -translate-x-1/2  sm:h-[310px] sm:w-[450px] lg:bottom-20 lg:left-auto 
-  lg:right-0 lg:top-0  lg:h-auto lg:w-[58%] lg:translate-x-0"
->
-  <Image
-    src={heroSocks}
-    alt=""
-    class="h-full w-full object-contain object-bottom  lg:object-right-top"
-    loading="eager"
-  />
-</div>
-
-<Container class="relative z-20">
-  <!-- Contenido principal -->
-  <div
-    class=" flex min-h-[520px] items-start
-  pt-10 pb-[220px]
-  sm:min-h-[650px] sm:pt-12 sm:pb-[270px]
-  lg:min-h-[580px] lg:w-[48%]
-  lg:items-center lg:py-0"
-    >
-   <div class="max-w-xl">
-      <p
-        class="mb-5 text-xs font-bold uppercase tracking-[0.3em] text-white/70"
-      >
-        Calidad que te acompaña
-      </p>
-
-      <h1
-        id="hero-title"
-        class="font-heading text-4xl font-black italic uppercase leading-[0.95] tracking-tight sm:text-5xl lg:text-[3.4rem] xl:text-6xl"
-      >
-        Medias hechas
-
-        <span class="mt-1 block text-accent-400 xl:whitespace-nowrap">
-          para tu día a día
-        </span>
-      </h1>
-
-  <p
-  class="
-    mt-6 max-w-lg
-    text-[15px] font-medium leading-6 text-white/85
-    sm:text-base sm:leading-7
-    lg:text-lg lg:font-normal lg:text-white/80
-  "
->
-  <span class="lg:hidden">
-    Fabricamos y distribuimos medias con calidad y estilo,
-    pensadas para acompañarte cómodamente en cada paso.
-  </span>
-
-  <span class="hidden lg:inline">
-    Fabricamos y distribuimos medias para varón, dama y niños,
-    con variedad de diseños, colores y modelos para cada estilo
-    y necesidad.
-  </span>
-</p>
-
-     <a
-        href="#productos-destacados"
-        class="
-          mt-8 hidden items-center gap-3
-          rounded-md bg-white px-6 py-3.5
-          text-sm font-bold text-brand-950
-          transition duration-300
-          hover:-translate-y-0.5 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white
-          lg:inline-flex
-        "
-      >
-        Ver productos
-        <span aria-hidden="true">→</span>
-      </a>
+<section class="landing-hero" aria-labelledby="hero-title" id="inicio">
+  <Container class="hero-grid">
+    <div class="hero-copy">
+      <p class="hero-eyebrow text-eyebrow"><Icon name="family" class="hero-family-icon" /> Medias para toda la familia</p>
+      <h1 id="hero-title">Calidad que se siente <span>en cada paso.</span></h1>
+      <p class="hero-description">Diseño, comodidad y fabricación peruana de medias para tu familia, negocios y más. Con calidad e identidad propia.</p>
     </div>
-  </div>
-
-  <!-- Beneficios -->
-  <div
-      class="relative z-20 grid grid-cols-4 border-t border-white/15 lg:grid-cols-4"
-    >
-      {
-        benefits.map((benefit) => (
-          <div
-      class="
-        flex min-w-0 flex-col items-center justify-center
-        gap-2 px-1 py-4 text-center
-        lg:min-h-24 lg:flex-row lg:justify-start
-        lg:gap-3 lg:px-5 lg:py-5 lg:text-left
-        lg:first:pl-0
-      "
-    >
-      <Icon
-        name={benefit.icon}
-        class="
-          h-5 w-5 shrink-0 text-accent-400
-          lg:h-8 lg:w-8
-        "
-      />
-
-      <p
-        class="
-          text-[9px] font-semibold leading-tight text-white
-          sm:text-[10px]
-          lg:text-sm
-        "
-      >
-        {benefit.title}
-      </p>
+    <picture class="hero-photo">
+      <source media="(max-width: 767px)" srcset={small.srcSet.attribute} sizes="100vw" width={mobile.width} height={mobile.height} />
+      <img {...large.attributes} src={large.src} srcset={large.srcSet.attribute} sizes="100vw" alt="Familia con medias LIONSUN en un ambiente cálido" loading="eager" fetchpriority="high" decoding="async" />
+    </picture>
+    <div class="hero-image-space" aria-hidden="true"></div>
+    <div class="hero-actions">
+      <ActionLink href="#colecciones" label="Explorar colecciones" class="hero-explore"><span slot="icon">&#8594;</span></ActionLink>
+      <ActionLink href={getWhatsAppLink({kind:'wholesale'})} label="Cotizar por mayor" class="hero-wholesale" target="_blank"><Icon name="whatsapp" slot="icon" /></ActionLink>
     </div>
-    ))
-  }
-</div>  
-</Container>
+    <ul class="hero-benefits" aria-label="LIONSUN">
+      <li><Icon name="factory" /> <span>Fabricación<br/>peruana</span></li>
+      <li><Icon name="box" /> <span>Venta<br/>mayorista</span></li>
+      <li><Icon name="shipping" /> <span>Envíos a<br/>todo el Perú</span></li>
+    </ul>
+    <a class="hero-discover" href="#colecciones">Descubre más <span aria-hidden="true">&#8964;</span></a>
+  </Container>
 </section>
+<style>
+.landing-hero { position:relative; background:var(--color-ivory); color:var(--color-ink); overflow:clip; }
+:global(.hero-grid) { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-4); padding-block:0 var(--space-4); }
+.hero-copy { min-width:0; text-align:center; grid-area:1 / 1; align-self:start; padding-top:5rem; position:relative; z-index:1; }
+.hero-eyebrow { letter-spacing:.2em; text-transform:uppercase; margin:0 0 var(--space-3); }
+h1 { font-size:var(--text-hero); font-weight:var(--font-weight-extrabold); font-style:italic; line-height:1.04; letter-spacing:-.035em; text-transform:uppercase; margin:0; overflow-wrap:anywhere; }
+h1 span { color:var(--color-steel); }
+.hero-description { display:none; max-width:34ch; line-height:1.65; }
+.hero-photo { display:block; grid-area:1 / 1 / 3 / 2; align-self:end; width:calc(100% + 2 * var(--layout-gutter)); position:relative; left:50%; transform:translateX(-50%); }
+.hero-photo img { width:100%; height:auto; display:block; object-fit:contain; }
+.hero-image-space { grid-area:2 / 1; min-height:calc(100vw * 1670 / 941 * .70); }
+.hero-actions { grid-area:3 / 1; display:flex; flex-direction:column; gap:var(--space-2); max-width:26rem; width:100%; justify-self:center; position:relative; z-index:1; }
+.hero-actions :global(.action-link) { border-radius:999px; }
+.hero-actions :global(.hero-wholesale) { --action-background:var(--color-steel); --action-border:var(--color-steel); }
+.hero-actions :global(.hero-wholesale svg) { color:var(--color-whatsapp-icon); }
+.hero-benefits { grid-area:4 / 1; display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-4); padding:0; margin:0; list-style:none; position:relative; z-index:1; }
+.hero-benefits li { display:flex; align-items:center; gap:var(--space-2); font-size:.65rem; line-height:1.35; text-transform:uppercase; }
+.hero-benefits :global(svg) { width:1.75rem; height:1.75rem; flex:none; }
+.hero-benefits li:last-child { display:none; }
+.hero-discover { grid-area:5 / 1; display:flex; flex-direction:column; align-items:center; gap:var(--space-1); color:var(--color-ink); font-size:.625rem; text-transform:uppercase; letter-spacing:.23em; min-height:44px; text-decoration:none; position:relative; z-index:1; }
+.hero-discover span { font-size:1.75rem; }
+@media(max-width:767px) {
+  .landing-hero { container:mobile-hero / inline-size; }
+  :global(.hero-grid) { grid-template-columns:minmax(0,1fr) auto; gap:var(--space-1); padding-block-end:var(--space-1); }
+  .hero-copy { grid-area:1 / 1 / 2 / 3; padding-top:calc(var(--site-navigation-block-size,4rem) - var(--space-2)); }
+  .hero-eyebrow { margin-bottom:var(--space-2); }
+  .hero-photo { grid-area:1 / 1 / 3 / 3; align-self:start; }
+  .hero-image-space { grid-area:2 / 1 / 3 / 3; min-height:0; }
+  .hero-actions { grid-area:3 / 1 / 4 / 3; flex-direction:row; flex-wrap:nowrap; }
+  .hero-actions :global(.action-link) { flex:1; min-width:0; padding:var(--space-1) var(--space-2); }
+  .hero-benefits { grid-area:4 / 1; align-self:center; justify-content:flex-start; gap:var(--space-2); }
+  .hero-discover { grid-area:4 / 2; gap:0; }
+  .hero-discover span { line-height:1; }
+  @container mobile-hero (max-width:20rem) {
+    .hero-copy { grid-area:3 / 1 / 4 / 3; padding-top:var(--space-2); }
+    .hero-actions { grid-area:4 / 1 / 5 / 3; }
+    .hero-benefits { grid-area:5 / 1 / 6 / 3; justify-content:center; }
+    .hero-discover { grid-area:6 / 1 / 7 / 3; }
+  }
+}
+@media(min-width:768px) {
+  :global(.hero-grid) { min-height:min(92svh,54vw); box-sizing:border-box; grid-template-columns:minmax(0,.38fr) minmax(0,.62fr); grid-template-rows:1fr auto auto auto 1fr; gap:var(--space-6); padding-block:4rem var(--space-6); }
+  .hero-copy { grid-area:2 / 1; align-self:center; text-align:left; padding-top:0; }
+  h1 { font-size:clamp(2.5rem,4.2vw,4.5rem); }
+  .hero-photo { position:absolute; grid-area:auto; inset:0; width:100%; left:0; transform:none; align-self:auto; }
+  .hero-photo img { height:100%; object-fit:contain; object-position:right top; }
+  .hero-image-space { display:none; }
+  .hero-actions { grid-area:3 / 1; justify-self:start; flex-direction:row; flex-wrap:wrap; gap:var(--space-3); max-width:none; }
+  .hero-description { display:block; font-size:var(--text-meta); }
+  .hero-benefits { grid-area:4 / 1; justify-content:flex-start; margin-block:var(--space-4); gap:var(--space-4); }
+  .hero-benefits li:last-child { display:flex; }
+  .hero-discover { grid-area:5 / 1; align-self:end; gap:var(--space-2); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .hero-eyebrow { animation:hero-enter 500ms var(--ease-editorial) both; }
+  h1 { animation:hero-enter 800ms var(--ease-editorial) 100ms both; }
+  .hero-description { animation:hero-enter 500ms var(--ease-editorial) 200ms both; }
+  .hero-actions { animation:hero-enter 500ms var(--ease-editorial) 280ms both; }
+  @keyframes hero-enter { from { transform:translateY(8px); } to { transform:none; } }
+}
+:global(.hero-family-icon) { display:inline; width:1.3em; height:1.3em; vertical-align:middle; margin-right:var(--space-2); }
+</style>

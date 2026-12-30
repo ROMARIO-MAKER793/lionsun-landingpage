@@ -1,11 +1,15 @@
 ---
 interface Props {
-  name: "factory" | "wholesale" | "shipping" | "support" | "design" | "box";
+  name: "factory" | "wholesale" | "shipping" | "support" | "design" | "box" | "whatsapp" | "family" | "quality";
   class?: string;
 }
 
 const { name, class: className = "h-8 w-8" } = Astro.props;
 ---
+
+{name === "whatsapp" && <svg viewBox="0 0 24 24" class={className} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13.2 8L3 21l1.5-4.8A9 9 0 1 1 21 11.5Z"/><path d="M8 7c-2 2 3 8 6 9l2-2-3-2-1 1c-1.5-.7-2.3-1.6-3-3l1-1Z"/></svg>}
+{name === "family" && <svg viewBox="0 0 24 24" class={className} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="6" r="3"/><circle cx="17" cy="6" r="3"/><circle cx="12" cy="13" r="2"/><path d="M2 18v-3a5 5 0 0 1 5-5m15 8v-3a5 5 0 0 0-5-5M8 22v-3a4 4 0 0 1 8 0v3"/></svg>}
+{name === "quality" && <svg viewBox="0 0 24 24" class={className} fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4v5c0 5-8 9-8 9S4 17 4 12V7Z"/><path d="m8 12 3 3 5-6"/></svg>}
 
 {
   name === "factory" && (
