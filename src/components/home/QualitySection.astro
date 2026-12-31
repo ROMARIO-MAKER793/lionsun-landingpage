@@ -4,49 +4,111 @@ import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
 import Icon from '@/components/Icon.astro';
 import type { ImageMetadata } from 'astro';
 import overview from '@/assets/images/products/tobilleraVaronFelpa.png';
-import heel from '@/assets/images/products/taloneraVaron.png';
 const definitive=import.meta.glob<{default:ImageMetadata}>('/src/assets/images/quality/calidad-0[1-4].webp',{eager:true});
-// PO: neutral content for 01/02/04 pending commercial approval; 03 retains RF-02.
-// Replace these definitions and the four assets without changing the component structure.
-const scenes=[
- {id:'01',title:'Escena 01',text:'Contenido definitivo pendiente de aprobación.',image:overview,alt:'Vista general provisional de medias LIONSUN',pending:true},
- {id:'02',title:'Escena 02',text:'Contenido definitivo pendiente de aprobación.',image:undefined,alt:'',pending:true},
- {id:'03',title:'Talón y puntera.',text:'Talón y puntera de la media.',image:heel,alt:'Vista general provisional de medias LIONSUN que incluye talón y puntera',pending:false},
- {id:'04',title:'Escena 04',text:'Contenido definitivo pendiente de aprobación.',image:undefined,alt:'',pending:true},
-].map(scene=>({...scene,image:definitive[`/src/assets/images/quality/calidad-${scene.id}.webp`]?.default??scene.image}));
+interface AnatomyReference {
+ label:string;
+ point:[number,number];
+ line:[number,number][];
+ labelAt:[number,number];
+ compact?:{line:[number,number][];labelAt:[number,number]};
+}
+interface QualityScene {
+ id:string;
+ title:string;
+ text:string;
+ image:ImageMetadata|undefined;
+ alt:string;
+ pending:boolean;
+ anatomy?:AnatomyReference[];
+ composition?:{width:number;height:number;imageBox:{left:number;top:number;width:number;height:number}};
+}
+// Scene 01 retains its approved template; scenes 02–04 use the PO's photographs and copy.
+// Coordinates use each scene's reference frame, independently of the native image size.
+const sceneDefinitions:QualityScene[]=[
+ {id:'01',title:'Diseño en cada detalle.',text:'Descubre los detalles que forman parte de nuestras medias.',image:overview,alt:'Media LIONSUN completa sobre fondo azul, con puño, talón y puntera visibles',pending:true,
+  // Native transparent cutout placed proportionally in the approved editorial frame.
+  composition:{width:1672,height:941,imageBox:{left:120.73,top:17.83,width:825.14,height:825.14}},
+  anatomy:[
+  {label:'PUÑO',point:[610,130],line:[[610,130],[790,100],[925,100]],labelAt:[955,100],compact:{line:[[610,130],[820,105],[1000,105]],labelAt:[1040,105]}},
+  {label:'TEJIDO',point:[535,420],line:[[535,420],[700,315],[955,315]],labelAt:[985,315],compact:{line:[[535,420],[730,315],[950,315]],labelAt:[990,315]}},
+  {label:'TALÓN',point:[785,475],line:[[785,475],[935,530],[1035,530]],labelAt:[1065,530],compact:{line:[[785,475],[920,535],[1040,535]],labelAt:[1080,535]}},
+  {label:'PUNTERA',point:[270,770],line:[[270,770],[165,690],[65,690]],labelAt:[60,645],compact:{line:[[270,770],[300,930],[330,930]],labelAt:[370,930]}},
+ ]},
+ {id:'02',title:'AJUSTE QUE TE ACOMPAÑA.',text:'Un puño diseñado para brindar ajuste cómodo y acompañarte en cada paso.',image:undefined,alt:'Acercamiento del puño acanalado de la media LIONSUN.',pending:false,
+  composition:{width:1672,height:941,imageBox:{left:150,top:20,width:820,height:751.77}},
+  anatomy:[
+   {label:'PUÑO',point:[610,245],line:[[610,245],[790,170],[1030,170]],labelAt:[1060,170],compact:{line:[[610,245],[800,170],[1000,170]],labelAt:[1040,170]}},
+  ]},
+ {id:'03',title:'RESISTENCIA EN CADA PASO.',text:'Talón y puntera reforzados para aportar mayor resistencia en el uso diario.',image:undefined,alt:'Detalle del talón y la puntera de la media LIONSUN.',pending:false,
+  composition:{width:1672,height:941,imageBox:{left:180,top:160,width:1000,height:511.99}},
+  anatomy:[
+   {label:'TALÓN',point:[1010,380],line:[[1010,380],[1070,240],[1120,240]],labelAt:[1150,240],compact:{line:[[1010,380],[1040,300],[1100,300]],labelAt:[1130,300]}},
+   {label:'PUNTERA',point:[345,590],line:[[345,590],[270,760],[250,760]],labelAt:[250,720],compact:{line:[[345,590],[360,850],[330,850]],labelAt:[370,850]}},
+  ]},
+ {id:'04',title:'UN TEJIDO QUE RESPIRA.',text:'La malla transpirable ayuda a mantener frescura y comodidad durante el día.',image:undefined,alt:'Acercamiento de la textura de malla de la media LIONSUN.',pending:false,
+  composition:{width:1672,height:941,imageBox:{left:85,top:75,width:1000,height:666.67}},
+  anatomy:[
+   {label:'MALLA',point:[435,370],line:[[435,370],[760,310],[1010,310]],labelAt:[1040,310],compact:{line:[[435,370],[760,310],[1000,310]],labelAt:[1030,310]}},
+  ]},
+];
+const scenes=sceneDefinitions.map(scene=>{
+ const image=definitive[`/src/assets/images/quality/calidad-${scene.id}.webp`]?.default??scene.image;
+ const frame=scene.composition??image;
+ const box=scene.composition?.imageBox;
+ const placement=frame&&box?`--quality-image-x:${box.left/frame.width*100}%;--quality-image-y:${box.top/frame.height*100}%;--quality-image-width:${box.width/frame.width*100}%;--quality-image-height:${box.height/frame.height*100}%`:undefined;
+ return {...scene,image,frame,placement};
+});
 ---
 <section id="calidad" class="quality-section" aria-labelledby="quality-title" data-quality>
   <Container>
     <h2 id="quality-title" class="text-eyebrow"><Icon name="quality" class="quality-icon" /> Calidad en cada detalle</h2>
     <div class="quality-viewport" data-quality-viewport>
-      {scenes.map((scene,index)=><article class="quality-scene" data-quality-scene data-active={index===0||undefined} aria-labelledby={`quality-scene-${scene.id}`}>
-        <div class="quality-photo">
-          {scene.image ? <ResponsiveImage src={scene.image} alt={scene.alt || `Fotografía de la escena ${scene.id} de Calidad`} use="detail" sizes="(min-width:1024px) 50vw, 100vw" /> : <div class="quality-photo-pending"><span>Escena {scene.id}</span><p>Fotografía específica pendiente.</p></div>}
+      {scenes.map((scene,index)=><article class:list={['quality-scene',{'quality-scene--anatomy':scene.anatomy?.length}]} data-quality-scene data-quality-scene-id={scene.id} data-active={index===0||undefined} aria-labelledby={`quality-scene-${scene.id}`} style={scene.image&&scene.anatomy?.length?`--quality-photo-ratio:${scene.frame!.width/scene.frame!.height}`:undefined}>
+        <div class:list={['quality-photo',{'quality-photo--anatomy':scene.anatomy?.length}]}>
+          {scene.image&&scene.anatomy?.length ? <div class="quality-anatomy" role="group" aria-label="Referencias anatómicas" style={scene.placement}>
+            <ResponsiveImage src={scene.image} alt={scene.alt} use="detail" sizes="(min-width:1024px) 68vw, 100vw" />
+            <svg class="quality-anatomy-lines" viewBox={`0 0 ${scene.frame!.width} ${scene.frame!.height}`} aria-hidden="true" focusable="false">
+              {scene.anatomy.map(reference=><g class="quality-callout">
+                {[reference.line,reference.compact?.line??reference.line].map((line,i)=><g class:list={['quality-callout-route',i===0?'quality-callout-route--wide':'quality-callout-route--compact']}><polyline points={line.map(point=>point.join(',')).join(' ')} /><circle class="quality-callout-end" cx={line[line.length-1][0]} cy={line[line.length-1][1]} r="3" /></g>)}
+                <circle class="quality-callout-halo" cx={reference.point[0]} cy={reference.point[1]} r="18" />
+                <circle class="quality-callout-ring" cx={reference.point[0]} cy={reference.point[1]} r="11" />
+                <circle class="quality-callout-core" cx={reference.point[0]} cy={reference.point[1]} r="4" />
+              </g>)}
+            </svg>
+            {scene.anatomy.map((reference,i)=><span class="quality-anatomy-label" style={`--label-x:${reference.labelAt[0]/scene.frame!.width*100}%;--label-y:${reference.labelAt[1]/scene.frame!.height*100}%;--label-compact-x:${(reference.compact?.labelAt??reference.labelAt)[0]/scene.frame!.width*100}%;--label-compact-y:${(reference.compact?.labelAt??reference.labelAt)[1]/scene.frame!.height*100}%`}><span class="quality-anatomy-name">{reference.label}</span><span class="quality-anatomy-number" aria-hidden="true">{i+1}</span></span>)}
+          </div> : scene.image ? <ResponsiveImage src={scene.image} alt={scene.alt || `Fotografía de la escena ${scene.id} de Calidad`} use="detail" sizes="(min-width:1024px) 50vw, 100vw" /> : <div class="quality-photo-pending"><span>Escena {scene.id}</span><p>Fotografía específica pendiente.</p></div>}
           {scene.image && !definitive[`/src/assets/images/quality/calidad-${scene.id}.webp`] && <p class="quality-photo-caption">Vista general provisional.</p>}
         </div>
         <div class="quality-copy">
+          {scene.anatomy?.length && <ul class="quality-anatomy-key" aria-label="Referencias anatómicas">{scene.anatomy.map((reference,i)=><li><span aria-hidden="true">{i+1}</span>{reference.label}</li>)}</ul>}
           <p class="quality-number">{scene.id} / 04</p>
           <h3 id={`quality-scene-${scene.id}`}>{scene.title}</h3>
           <p>{scene.text}</p>
-          {scene.pending && <p class="quality-pending">Contenido comercial pendiente.</p>}
+          {scene.pending&&scene.id!=='01' && <p class="quality-pending">Contenido comercial pendiente.</p>}
         </div>
       </article>)}
-    </div>
-    <div class="quality-controls" data-quality-controls hidden>
-      <div class="quality-indicators" role="group" aria-label="Elegir escena de Calidad">{scenes.map((scene,i)=><button type="button" data-quality-index={i} aria-label={`Escena ${scene.id}: ${scene.title}`} aria-pressed={i===0}><span></span></button>)}</div>
-      <div class="quality-arrows"><button type="button" data-quality-prev aria-label="Escena anterior">&#8592;</button><span aria-live="polite" data-quality-status>01 / 04</span><button type="button" data-quality-next aria-label="Escena siguiente">&#8594;</button></div>
+      <div class="quality-controls" data-quality-controls hidden>
+        <div class="quality-indicators" role="group" aria-label="Elegir escena de Calidad">{scenes.map((scene,i)=><button type="button" data-quality-index={i} aria-label={`Escena ${scene.id}: ${scene.title}`} aria-pressed={i===0}><span></span></button>)}</div>
+        <div class="quality-arrows"><button type="button" data-quality-prev aria-label="Escena anterior">&#8592;</button><span class="quality-status" aria-live="polite" data-quality-status>01 / 04</span><button type="button" data-quality-next aria-label="Escena siguiente">&#8594;</button></div>
+      </div>
     </div>
     <a href="#fabricacion" class="quality-discover">Sigue descubriendo <span aria-hidden="true">&#8964;</span></a>
   </Container>
 </section>
 <style>
-.quality-section { background:var(--color-navy); color:var(--color-white); padding-block:var(--space-8) var(--space-4); }
+.quality-section {
+ --quality-light:#A5DFFF;
+ --quality-line:rgba(178,221,249,.58);
+ background:radial-gradient(ellipse at var(--quality-light-x,34%) var(--quality-light-y,58%),#168DFF 0%,#124998 28%,#061B46 65%,#02091B 100%);
+ color:var(--color-white); padding-block:var(--space-8) var(--space-4); isolation:isolate;
+}
 h2 { text-transform:uppercase; letter-spacing:.25em; margin:0 0 var(--space-4); }
-h2::after { content:''; display:block; background:var(--color-accent-light); width:3.5rem; height:3px; margin-top:var(--space-3); }
-.quality-viewport { display:grid; }
+h2::after { content:''; display:block; background:var(--quality-light); width:3.5rem; height:2px; margin-top:var(--space-3); }
+.quality-viewport { display:grid; touch-action:pan-y pinch-zoom; }
 .quality-scene { display:grid; gap:var(--space-4); min-width:0; margin-bottom:var(--space-6); }
 [data-enhanced] .quality-scene { grid-area:1 / 1; margin-bottom:0; }
 [data-enhanced] .quality-scene:not([data-active]) { visibility:hidden; pointer-events:none; }
+[data-enhanced] .quality-number { visibility:hidden; }
 .quality-photo { min-width:0; align-self:center; position:relative; aspect-ratio:4 / 3; }
 .quality-photo :global(.media-frame) { background:transparent; position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; }
 .quality-photo:has(.quality-photo-pending) { aspect-ratio:auto; block-size:auto; }
@@ -54,20 +116,21 @@ h2::after { content:''; display:block; background:var(--color-accent-light); wid
 .quality-photo-pending span { font-size:var(--text-product); font-style:italic; font-weight:800; }
 .quality-photo-caption { position:absolute; bottom:0; inset-inline-start:0; max-width:100%; padding:var(--space-1) var(--space-2); font-size:.75rem; color:var(--color-white); background:var(--color-navy); margin:var(--space-2) 0; }
 .quality-copy { align-self:center; min-width:0; }
-.quality-number { color:var(--color-accent-light); font-size:.875rem; letter-spacing:.22em; }
+.quality-number { color:var(--quality-light); font-size:.875rem; letter-spacing:.22em; }
 h3 { font-size:var(--text-section); font-style:italic; text-transform:uppercase; line-height:1.05; font-weight:800; letter-spacing:-.02em; margin:var(--space-3) 0; max-width:16ch; overflow-wrap:anywhere; }
 .quality-copy > p { max-width:35ch; }
 .quality-pending { color:var(--color-sand); font-size:.75rem; }
-.quality-controls { margin-top:var(--space-3); max-width:24rem; }
+.quality-controls { grid-area:2 / 1; margin-top:var(--space-3); max-width:24rem; }
 .quality-controls[hidden] { display:none; }
 .quality-indicators { display:flex; gap:var(--space-2); }
 .quality-indicators button { background:transparent; border:0; padding:0; flex:1; min-width:44px; min-height:44px; cursor:pointer; }
-.quality-indicators span { display:block; height:3px; width:100%; background:var(--color-line); }
-.quality-indicators [aria-pressed="true"] span { background:var(--color-accent-light); }
-.quality-arrows { display:flex; align-items:center; justify-content:space-between; }
-.quality-arrows button { width:44px; height:44px; border:1px solid var(--color-line); border-radius:50%; background:transparent; color:var(--color-white); cursor:pointer; font-size:1.5rem; }
+.quality-indicators span { display:block; height:2px; width:100%; background:rgba(201,225,242,.48); }
+.quality-indicators [aria-pressed="true"] span { height:4px; background:var(--quality-light); box-shadow:0 0 12px rgba(100,202,255,.2); }
+.quality-arrows { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--space-3); }
+.quality-arrows button { width:44px; height:44px; border:1px solid var(--quality-line); border-radius:50%; background:rgba(2,20,42,.2); color:var(--color-white); cursor:pointer; font-size:1.5rem; }
 .quality-arrows button:disabled { opacity:.4; cursor:default; }
 .quality-arrows span { font-size:.75rem; letter-spacing:.2em; }
+.quality-status { justify-self:center; white-space:nowrap; }
 .quality-discover { display:flex; flex-direction:column; align-items:center; gap:var(--space-1); margin-top:var(--space-4); color:var(--color-white); min-height:44px; text-transform:uppercase; font-size:.625rem; letter-spacing:.25em; text-decoration:none; }
 .quality-discover span { font-size:1.75rem; }
 @media(min-width:768px) { .quality-scene { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; column-gap:var(--space-16); } .quality-photo { aspect-ratio:4/5; } .quality-photo-pending { min-block-size:calc((100vw - 2 * var(--layout-gutter) - var(--space-16)) * .625); } .quality-controls { margin-inline-start:calc(50% + var(--space-8)); } }
@@ -81,6 +144,96 @@ h3 { font-size:var(--text-section); font-style:italic; text-transform:uppercase;
  .quality-discover { margin-top:var(--space-2); }
 }
 :global(.quality-icon) { display:inline; width:1.25em; height:1.25em; vertical-align:middle; margin-right:var(--space-2); }
+
+.quality-scene--anatomy { container:quality-anatomy-scene / inline-size; }
+.quality-photo--anatomy { container-type:size; aspect-ratio:4/3; overflow-x:clip; overflow-y:visible; }
+.quality-anatomy { position:absolute; left:58%; top:50%; inline-size:min(128cqw,calc(100cqh * var(--quality-photo-ratio))); aspect-ratio:var(--quality-photo-ratio); transform:translate(-50%,-50%); pointer-events:none; }
+.quality-anatomy :global(.media-frame) {
+ border-radius:0;
+ inset:auto;
+ left:var(--quality-image-x,0%); top:var(--quality-image-y,0%);
+ width:var(--quality-image-width,100%); height:var(--quality-image-height,100%);
+}
+[data-quality-scene-id="01"] .quality-anatomy::before { content:''; position:absolute; left:11%; top:89.5%; width:44%; height:5%; border-radius:50%; background:radial-gradient(ellipse,rgba(2,9,27,.65),rgba(2,9,27,.3) 35%,transparent 72%); filter:blur(clamp(1px,.35cqw,4px)); opacity:.8; pointer-events:none; }
+/* A sharp macro crop keeps the MALLA label on the section background. */
+[data-quality-scene-id="04"] .quality-anatomy :global(.media-frame) { clip-path:inset(0 10% 0 0); }
+.quality-anatomy-lines { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.quality-anatomy-lines polyline,.quality-anatomy-lines circle { fill:none; stroke:var(--quality-light); stroke-width:.8; vector-effect:non-scaling-stroke; }
+.quality-anatomy-lines polyline { stroke-linecap:round; stroke-linejoin:round; opacity:.85; }
+.quality-callout-halo { opacity:.25; }
+.quality-callout-ring { stroke:var(--color-white); opacity:.85; }
+.quality-anatomy-lines .quality-callout-core,.quality-anatomy-lines .quality-callout-end { fill:var(--color-white); stroke:none; }
+.quality-callout-route--compact { display:none; }
+.quality-anatomy-label { position:absolute; left:var(--label-x); top:var(--label-y); transform:translateY(-50%); color:#E6F5FF; font-size:clamp(.75rem,2.3cqw,.875rem); font-weight:600; line-height:1.2; letter-spacing:.08em; pointer-events:none; white-space:nowrap; }
+.quality-anatomy-label::after { content:''; position:absolute; left:0; bottom:-4px; width:1rem; height:1px; background:var(--quality-light); opacity:.65; }
+.quality-anatomy-number { display:none; }
+.quality-anatomy-key { display:none; }
+.quality-scene--anatomy .quality-number { margin-block-start:0; }
+.quality-scene--anatomy h3 { margin-block:var(--space-2); }
+@media(max-width:639px) { .quality-section { --quality-light-x:58%; --quality-light-y:50%; } }
+@media(min-width:640px) and (max-width:1023px) { .quality-section { --quality-light-y:38%; } }
+.quality-arrows button { display:grid; place-items:center; padding:0; line-height:1; min-inline-size:max(44px,1.75rem); min-block-size:max(44px,1.75rem); }
+@media(max-width:1023px) {
+ h2,.quality-controls { margin-inline-start:0; }
+ .quality-scene { grid-template-columns:minmax(0,1fr); }
+ .quality-photo { aspect-ratio:4/3; }
+ .quality-photo--anatomy { width:100%; max-inline-size:40rem; justify-self:center; }
+ .quality-copy { width:100%; }
+ .quality-callout-route--wide { display:none; }
+ .quality-callout-route--compact { display:initial; }
+ .quality-anatomy-label { left:var(--label-compact-x); top:var(--label-compact-y); }
+}
+@media(max-width:767px) {
+ :is([data-quality-scene-id="02"],[data-quality-scene-id="04"]) { row-gap:var(--space-2); }
+ .quality-viewport:has([data-quality-scene-id="02"][data-active],[data-quality-scene-id="04"][data-active]) .quality-controls { margin-top:calc(-1 * var(--space-1)); }
+ [data-quality-scene-id="02"] .quality-anatomy { left:62%; top:60%; inline-size:min(151cqw,calc(118cqh * var(--quality-photo-ratio))); }
+ [data-quality-scene-id="04"] .quality-anatomy { left:66%; top:60%; inline-size:min(157cqw,calc(123cqh * var(--quality-photo-ratio))); }
+ [data-quality-scene-id="04"] .quality-anatomy :global(.media-frame) { clip-path:inset(0 10% 0 8%); }
+ [data-quality-scene-id="03"] .quality-anatomy { top:calc(50% + 2rem); }
+}
+@media(min-width:1024px) {
+ .quality-scene { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); column-gap:var(--space-6); }
+ .quality-section { padding-block-end:var(--space-1); --quality-light-x:26%; --quality-light-y:45%; }
+ h2,.quality-controls { margin-inline-start:calc(57.45% + 10px); }
+ .quality-photo--anatomy { aspect-ratio:auto; block-size:clamp(20rem,48svh,28rem); }
+ .quality-photo--anatomy { overflow:visible; }
+ .quality-anatomy { left:54%; inline-size:min(160cqw,calc(125cqh * var(--quality-photo-ratio))); }
+ .quality-controls { margin-top:clamp(-6rem,calc(10rem - 30svh),0px); }
+ .quality-copy h3 { max-width:15ch; }
+ [data-enhanced] .quality-viewport { container:quality-anatomy-scene / inline-size; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); grid-template-rows:max-content 1fr; column-gap:var(--space-6); row-gap:var(--space-3); }
+ [data-enhanced] .quality-scene { display:contents; }
+ [data-enhanced] .quality-scene--anatomy { container:none; }
+ [data-enhanced] .quality-photo { grid-area:1 / 1 / span 2 / 2; align-self:start; }
+ [data-enhanced] .quality-copy { grid-area:1 / 2; align-self:start; padding-block-start:clamp(1.5rem,calc(8svh - 2rem),2.5rem); }
+ [data-enhanced] .quality-photo--anatomy { margin-block-end:-1rem; }
+ [data-enhanced] .quality-number { display:none; }
+ [data-enhanced] .quality-controls { grid-area:2 / 2; margin:0; align-self:start; }
+}
+@media(min-width:1024px) and (max-width:1199px) {
+ [data-quality-scene-id="01"] .quality-anatomy { left:70%; inline-size:min(156cqw,calc(125cqh * var(--quality-photo-ratio))); }
+}
+@container quality-anatomy-scene (max-width:16rem) {
+ .quality-anatomy-name { display:none; }
+ .quality-anatomy-label::after { display:none; }
+ .quality-anatomy-number { display:inline-block; min-inline-size:1em; line-height:1; color:var(--quality-light); font-weight:600; }
+ .quality-anatomy-key { display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-3); list-style:none; margin:0 0 var(--space-3); padding:0; color:var(--color-white); font-size:.875rem; line-height:1.5; }
+ .quality-anatomy-key li { display:inline-flex; align-items:center; gap:var(--space-1); }
+ .quality-anatomy-key li > span { color:var(--quality-light); }
+}
+@media(min-width:1024px) {
+ @container quality-anatomy-scene (max-width:42rem) {
+  .quality-anatomy { left:50%; inline-size:min(128cqw,calc(100cqh * var(--quality-photo-ratio))); }
+  .quality-anatomy-name { display:none; }
+  .quality-anatomy-label::after { display:none; }
+  .quality-anatomy-label { left:var(--label-compact-x); top:var(--label-compact-y); }
+  .quality-anatomy-number { display:inline-block; min-inline-size:1em; line-height:1; color:var(--quality-light); font-weight:600; }
+  .quality-callout-route--wide { display:none; }
+  .quality-callout-route--compact { display:initial; }
+  .quality-anatomy-key { display:flex; flex-wrap:wrap; gap:var(--space-1) var(--space-3); list-style:none; margin:0 0 var(--space-3); padding:0; color:var(--color-white); font-size:.875rem; line-height:1.5; }
+  .quality-anatomy-key li { display:inline-flex; align-items:center; gap:var(--space-1); }
+  .quality-anatomy-key li > span { color:var(--quality-light); }
+ }
+}
 </style>
 <script>
 const quality=document.querySelector<HTMLElement>('[data-quality]');
