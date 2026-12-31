@@ -11,7 +11,7 @@ export type WhatsAppInquiry =
   | { kind: "general" }
   | { kind: "wholesale" }
   | { kind: "category"; category: string }
-  | { kind: "product"; name: string; code?: string };
+  | { kind: "product"; name: string; code?: string; url?: string };
 
 function requiredText(value: string): string {
   const text = value.trim();
@@ -29,7 +29,9 @@ export function getWhatsAppMessage(inquiry: WhatsAppInquiry): string {
       return `Hola LIONSUN, quisiera información sobre medias de la categoría ${requiredText(inquiry.category)}.`;
     case "product": {
       const code = inquiry.code?.trim();
-      return `Hola LIONSUN, quisiera consultar por el producto ${requiredText(inquiry.name)}${code ? ` (código: ${code})` : ""}.`;
+      let reference='';
+      if(inquiry.url){const url=new URL(inquiry.url);if(!['http:','https:'].includes(url.protocol))throw new Error('Invalid product URL');url.search='';url.hash='';reference=`\nReferencia: ${url.href}`;}
+      return `Hola LIONSUN, quisiera consultar por el producto ${requiredText(inquiry.name)}${code ? ` (código: ${code})` : ""}.${reference}`;
     }
   }
 }

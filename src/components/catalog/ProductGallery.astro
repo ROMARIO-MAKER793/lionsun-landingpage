@@ -1,0 +1,49 @@
+---
+import type {ImageMetadata} from 'astro';
+import type {ProductImage} from '@/lib/catalog/schema';
+import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
+interface Props {images:ImageMetadata[];references:ProductImage[];name:string}
+const {images,references,name}=Astro.props;
+---
+<section class="product-gallery" data-product-gallery aria-label={`Fotografías de ${name}`}>
+  <div class="gallery-main">{images.map((image,i)=><div class="gallery-photo" data-gallery-photo data-index={i}>
+    <ResponsiveImage src={image} alt={references[i].alt} use="detail" critical={i===0} sizes="(min-width:1024px) 45vw, 100vw" />
+    <button type="button" class="gallery-enlarge" data-open-viewer data-full-src={image.src} data-alt={references[i].alt} aria-label={`Ampliar fotografía de ${name}`} hidden><span>Ampliar imagen</span></button>
+  </div>)}</div>
+  {images.length>1 && <div class="gallery-navigation" data-gallery-navigation hidden><button type="button" data-gallery-prev>Anterior</button>{images.map((_,i)=><button type="button" data-gallery-index={i} aria-label={`Fotografía ${i+1}`} aria-pressed={i===0}>{i+1}</button>)}<button type="button" data-gallery-next>Siguiente</button></div>}
+  <dialog class="photo-viewer" data-photo-viewer aria-labelledby="photo-viewer-title">
+    <h2 id="photo-viewer-title" class="sr-only">Fotografía ampliada de {name}</h2>
+    <button type="button" class="viewer-close" data-close-viewer>Cerrar imagen</button>
+    <img data-viewer-image alt="" />
+  </dialog>
+</section>
+<style>
+ .product-gallery{min-width:0}.gallery-photo{position:relative}.gallery-photo :global(.media-frame){background:var(--color-ivory)}.gallery-enlarge{position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:zoom-in;color:var(--color-ink)}.gallery-enlarge span{position:absolute;bottom:12px;right:12px;background:var(--color-canvas);padding:8px 12px;font:600 .875rem var(--font-body);border:1px solid var(--color-line)}.gallery-navigation{display:flex;justify-content:center;gap:8px;margin-top:12px}.gallery-navigation button,.viewer-close{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--color-steel);background:var(--color-canvas);color:var(--color-ink);cursor:pointer}.gallery-navigation [aria-pressed=true]{background:var(--color-steel);color:white}.gallery-navigation button:disabled{opacity:.5}.photo-viewer{box-sizing:border-box;max-width:96vw;width:70rem;max-height:96svh;background:var(--color-canvas);border:0;padding:56px 12px 12px;overflow:auto}.photo-viewer::backdrop{background:rgb(17 28 48 / .8)}.photo-viewer img{display:block;width:100%;height:calc(90svh - 68px);object-fit:contain}.viewer-close{position:absolute;top:8px;right:12px}.gallery-main{touch-action:pan-y pinch-zoom}[hidden]{display:none!important}
+</style>
+<script>
+const gallery=document.querySelector<HTMLElement>('[data-product-gallery]');
+if(gallery){
+ const photos=Array.from(gallery.querySelectorAll<HTMLElement>('[data-gallery-photo]'));
+ const openers=Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-open-viewer]'));
+ const dialog=gallery.querySelector<HTMLDialogElement>('[data-photo-viewer]')!;
+ const viewer=gallery.querySelector<HTMLImageElement>('[data-viewer-image]')!;
+ const prev=gallery.querySelector<HTMLButtonElement>('[data-gallery-prev]');
+ const next=gallery.querySelector<HTMLButtonElement>('[data-gallery-next]');
+ const indices=Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-index]'));
+ let active=0,overflow='',returnFocus:HTMLElement|undefined;
+ const select=(index:number)=>{active=Math.max(0,Math.min(photos.length-1,index));photos.forEach((p,i)=>p.hidden=i!==active);indices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));if(prev)prev.disabled=active===0;if(next)next.disabled=active===photos.length-1;};
+ select(0);openers.forEach((opener,i)=>{
+  opener.hidden=false;
+  const img=photos[i].querySelector<HTMLImageElement>('[data-media-primary]')!;
+  const failed=()=>{opener.disabled=true;opener.hidden=true;};
+  img.addEventListener('error',failed);if(img.complete&&img.naturalWidth===0)failed();
+  opener.addEventListener('click',()=>{if(!img.naturalWidth)return;returnFocus=opener;viewer.src=opener.dataset.fullSrc!;viewer.alt=opener.dataset.alt!;overflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();dialog.querySelector<HTMLButtonElement>('[data-close-viewer]')!.focus();});
+ });
+ gallery.querySelector('[data-close-viewer]')!.addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('close',()=>{document.body.style.overflow=overflow;returnFocus?.focus({preventScroll:true});});
+ // The image viewer has a single interactive control: keep Tab/Shift+Tab on it.
+ dialog.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();dialog.querySelector<HTMLButtonElement>('[data-close-viewer]')!.focus();}});
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ if(photos.length>1){gallery.querySelector<HTMLElement>('[data-gallery-navigation]')!.hidden=false;prev?.addEventListener('click',()=>select(active-1));next?.addEventListener('click',()=>select(active+1));indices.forEach((b,i)=>b.addEventListener('click',()=>select(i)));let start:{x:number;y:number}|undefined;gallery.querySelector('.gallery-main')!.addEventListener('touchstart',event=>{const e=event as TouchEvent;start={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});gallery.querySelector('.gallery-main')!.addEventListener('touchend',event=>{const e=event as TouchEvent;if(start){const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)select(active+(dx<0?1:-1));start=undefined;}},{passive:true});}
+}
+</script>

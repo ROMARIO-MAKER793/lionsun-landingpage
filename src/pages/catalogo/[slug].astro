@@ -1,0 +1,20 @@
+---
+import type {GetStaticPaths} from 'astro';
+import {loadCatalogData} from '@/lib/catalog/collection.server';
+import {getRoutableProducts,getRelatedProducts} from '@/lib/catalog/queries';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/common/Header.astro';
+import Footer from '@/components/common/Footer.astro';
+import ProductDetail from '@/components/catalog/ProductDetail.astro';
+export const getStaticPaths=(async()=>{
+  const data=await loadCatalogData();
+  return getRoutableProducts(data.products).map(product=>({params:{slug:product.slug},props:{product,images:data.images[product.code],related:getRelatedProducts(data.products,product).map(item=>({product:item,image:data.images[item.code][0]})),development:data.development}}));
+}) satisfies GetStaticPaths;
+const {product,images,related,development}=Astro.props;
+const url=new URL(`/catalogo/${product.slug}`,Astro.site??Astro.url.origin).href;
+---
+<BaseLayout title={`${product.name} | LIONSUN`} description={product.description} noindex={development||product.status==='retired'}>
+  <Header />
+  <main id="main-content" tabindex="-1"><ProductDetail product={product} images={images} related={related} development={development} url={url} /></main>
+  <Footer />
+</BaseLayout>

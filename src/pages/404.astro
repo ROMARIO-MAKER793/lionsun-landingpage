@@ -1,0 +1,10 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/common/Header.astro';
+import Footer from '@/components/common/Footer.astro';
+import {getWhatsAppLink} from '@/config/contact';
+---
+<BaseLayout title="Página no encontrada | LIONSUN" description="No encontramos esta página. Explora el catálogo LIONSUN." noindex>
+ <Header /><main id="main-content" tabindex="-1"><section class="not-found"><h1>No encontramos esta página.</h1><p>Puedes explorar nuestros modelos o volver al inicio.</p><a href="/catalogo">Ir al catálogo</a><a href="/">Volver al inicio</a><a href={getWhatsAppLink()} target="_blank" rel="noopener noreferrer">Consultar a LIONSUN</a></section></main><Footer />
+</BaseLayout>
+<style>.not-found{max-width:50rem;margin:0 auto;padding:64px 20px;color:var(--color-ink)}h1{font-size:var(--text-section);font-weight:800}.not-found a{display:inline-flex;align-items:center;min-height:44px;margin:12px 16px 12px 0;color:var(--color-steel)}</style>

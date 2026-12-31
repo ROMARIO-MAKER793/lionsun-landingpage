@@ -1,0 +1,22 @@
+---
+import type {ImageMetadata} from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Header from '@/components/common/Header.astro';
+import Footer from '@/components/common/Footer.astro';
+import CatalogView from '@/components/catalog/CatalogView.astro';
+import {loadCatalogData} from '@/lib/catalog/collection.server';
+import {getPublishedProducts} from '@/lib/catalog/queries';
+
+const data=await loadCatalogData();
+const products = getPublishedProducts(data.products);
+const photos: Record<string,ImageMetadata> = Object.fromEntries(products.map(product => {
+  const image = data.images[product.code][0];
+  if (!image) throw new Error(`No se pudo resolver la fotografía principal de ${product.code}.`);
+  return [product.code,image] as const;
+}));
+---
+<BaseLayout title="Catálogo de medias | LIONSUN" description="Colecciones LIONSUN para varón, dama y niños. Encuentra el estilo ideal para cada día." noindex={data.development}>
+  <Header />
+  <main id="main-content" tabindex="-1"><CatalogView products={products} photos={photos} /></main>
+  <Footer />
+</BaseLayout>

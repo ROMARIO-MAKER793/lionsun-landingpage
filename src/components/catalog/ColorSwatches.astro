@@ -1,0 +1,17 @@
+---
+import type { ProductColor } from '@/lib/catalog/schema';
+interface Props { colors: readonly ProductColor[]; label: string; }
+const { colors, label } = Astro.props;
+---
+<ul class="color-swatches" aria-label={label}>
+  {colors.map(color => <li title={color.label}>
+    <span class="color-swatch" aria-hidden="true">{color.swatches.map(swatch => <span style={{backgroundColor:swatch}}></span>)}</span>
+    <span class="sr-only">{color.label}</span>
+  </li>)}
+</ul>
+<style>
+  .color-swatches { display:flex; flex-wrap:wrap; gap:var(--space-2); list-style:none; padding:0; margin:0; }
+  li { display:flex; min-width:0; }
+  .color-swatch { display:inline-flex; width:clamp(.875rem,2.2vw,1.25rem); height:clamp(.875rem,2.2vw,1.25rem); border:1px solid var(--color-muted); border-radius:50%; overflow:hidden; box-sizing:border-box; }
+  .color-swatch > span { flex:1; }
+</style>

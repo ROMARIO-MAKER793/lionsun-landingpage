@@ -7,7 +7,7 @@ import Icon from "@/components/Icon.astro";
 // Target contract retained here; pending destinations are never exposed as links.
 const navigationTargets = [
   { label: "Inicio", href: "/", available: true },
-  { label: "Catálogo", href: "/catalogo", available: false },
+  { label: "Catálogo", href: "/catalogo", available: true },
   { label: "Calidad", href: "/#calidad", available: true },
   { label: "Fabricación", href: "/#fabricacion", available: true },
   { label: "Mayoristas", href: "/#mayoristas", available: true },
@@ -18,7 +18,8 @@ const navigation = [
   ...navigationTargets.slice(1).filter((item) => item.available),
 ];
 const wholesaleLink = getWhatsAppLink({ kind: "wholesale" });
-const isLanding = Astro.url.pathname === "/";
+const currentPath = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isLanding = currentPath === "/";
 ---
 
 <header data-lionsun-header data-scrolled="false" data-hero-overlay={isLanding || undefined}>
@@ -27,7 +28,7 @@ const isLanding = Astro.url.pathname === "/";
     <nav class="navigation-desktop" aria-label="Navegación principal" data-navigation-desktop>
       <ul class="navigation-list" data-navigation-list>
         {navigation.map((item) => (
-          <li><a href={item.href} aria-current={item.href === "/" && isLanding ? "page" : undefined}>{item.label}</a></li>
+          <li><a href={item.href} aria-current={item.href === currentPath ? "page" : undefined}>{item.label}</a></li>
         ))}
       </ul>
     </nav>
@@ -42,7 +43,7 @@ const isLanding = Astro.url.pathname === "/";
         <Container class="navigation-panel-content">
           <ul class="navigation-list">
             {navigation.map((item) => (
-              <li><a href={item.href} aria-current={item.href === "/" && isLanding ? "page" : undefined}>{item.label}</a></li>
+              <li><a href={item.href} aria-current={item.href === currentPath ? "page" : undefined}>{item.label}</a></li>
             ))}
           </ul>
           <ActionLink href={wholesaleLink} label="Cotizar por mayor" tone="dark" target="_blank"

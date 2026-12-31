@@ -1,0 +1,17 @@
+---
+import ActionLink from '@/components/ui/ActionLink.astro';
+import Icon from '@/components/Icon.astro';
+import {getWhatsAppLink} from '@/config/contact';
+---
+<section class="catalog-empty" aria-labelledby="catalog-empty-title" data-catalog-empty>
+  <h2 id="catalog-empty-title">Nuestro catálogo se está preparando.</h2>
+  <p>Puedes contactarnos para recibir información.</p>
+  <ActionLink href={getWhatsAppLink({kind:'general'})} label="Consultar por WhatsApp" target="_blank" class="catalog-empty-contact"><Icon name="whatsapp" slot="icon" /></ActionLink>
+</section>
+<style>
+  .catalog-empty { background:var(--color-ivory); border:1px solid var(--color-line); border-radius:var(--radius-photo); padding:var(--space-8) var(--space-4); text-align:center; }
+  h2 { font-size:var(--text-section); font-weight:800; line-height:1.15; margin:0; overflow-wrap:anywhere; }
+  p { color:var(--color-muted); font-size:var(--text-body); line-height:1.5; margin:var(--space-3) 0 var(--space-6); overflow-wrap:anywhere; }
+  .catalog-empty :global(.catalog-empty-contact) { --action-background:var(--color-steel); --action-border:var(--color-steel); border-radius:var(--radius-xl); }
+  .catalog-empty :global(.catalog-empty-contact svg) { color:var(--color-whatsapp-icon); }
+</style>

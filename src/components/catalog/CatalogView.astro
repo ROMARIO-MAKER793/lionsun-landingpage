@@ -1,0 +1,80 @@
+---
+import type {ImageMetadata} from 'astro';
+import type {PublishedProduct} from '@/lib/catalog/schema';
+import Container from '@/components/common/Container.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ProductCard from './ProductCard.astro';
+import CatalogEmptyState from './CatalogEmptyState.astro';
+import CatalogControls from './CatalogControls.astro';
+interface Props {
+  products: readonly PublishedProduct[];
+  photos: Readonly<Record<string,ImageMetadata>>;
+}
+const {products,photos} = Astro.props;
+const cards = products.map(product => ({product,image:photos[product.code]}));
+const displayCards = cards;
+---
+<section class="catalog" aria-labelledby="catalog-title" data-catalog>
+  <Container>
+    <SectionHeading id="catalog-title" title="Encuentra tu estilo." level={1} eyebrow="Colecciones LIONSUN" description="Descubre el estilo ideal para cada día." class="catalog-heading">
+      <Fragment slot="title">Encuentra <span class="catalog-accent">tu estilo.</span></Fragment>
+    </SectionHeading>
+    {products.length>0 && <CatalogControls />}
+    {(Astro.slots.has('search') || Astro.slots.has('filters')) && <div class="catalog-tools">
+      {Astro.slots.has('search') && <div data-catalog-search><slot name="search" /></div>}
+      {Astro.slots.has('filters') && <div data-catalog-filters><slot name="filters" /></div>}
+    </div>}
+    <div class="catalog-results" data-catalog-results>
+      <p class="catalog-count" role="status" tabindex="-1" data-result-count>{displayCards.length} {displayCards.length === 1 ? 'modelo' : 'modelos'}</p>
+      {displayCards.length > 0 ? <ul class="catalog-grid" aria-label="Modelos LIONSUN">
+        {displayCards.map(({product,image}) => <li data-catalog-item data-code={product.code}><ProductCard product={product} image={image} detailHref={`/catalogo/${product.slug}`} /></li>)}
+      </ul> : <CatalogEmptyState />}
+      {products.length>0 && <>
+        <div class="catalog-no-matches" data-no-matches hidden><h2>No encontramos modelos con estos criterios.</h2><p>Prueba otra búsqueda o ajusta los filtros.</p><button type="button" data-clear-filters>Limpiar filtros</button><button type="button" data-clear-all>Ver todos</button></div>
+        <div class="catalog-more"><button type="button" data-catalog-more hidden>Ver más</button></div>
+        <noscript><p>Explora todos los modelos. La búsqueda y los filtros requieren JavaScript.</p></noscript>
+      </>}
+    </div>
+    <script type="application/json" is:inline data-catalog-data set:html={JSON.stringify(products).replaceAll('<','\\u003c')} />
+  </Container>
+</section>
+<style>
+  .catalog { background:var(--color-canvas); color:var(--color-ink); padding-block:var(--space-4) var(--space-6); }
+  :global(.catalog-heading) { gap:var(--space-2); }
+  :global(.catalog-heading .section-heading__eyebrow) { letter-spacing:.2em; }
+  :global(.catalog-heading .section-heading__title) { font-size:clamp(2rem,3.4vw,3rem); font-style:italic; line-height:1.05; text-transform:uppercase; letter-spacing:-.035em; }
+  .catalog-accent { color:var(--color-steel); }
+  .catalog-tools { display:flex; flex-wrap:wrap; gap:var(--space-4); margin-top:var(--space-6); }
+  .catalog-tools > div { min-width:0; flex:1 1 16rem; }
+  .catalog-results { container:catalog-results / inline-size; margin-top:var(--space-4); }
+  .catalog-count { color:var(--color-muted);font-size:.875rem;margin:0 0 12px; }
+  .catalog-no-matches{padding-block:24px}.catalog-no-matches h2{font-size:1.25rem}.catalog-no-matches button,.catalog-more button{font:inherit;min-height:44px;padding:8px 16px;background:var(--color-canvas);color:var(--color-steel);border:1px solid var(--color-steel);cursor:pointer;margin:4px}
+  [hidden]{display:none!important}
+  .catalog-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-6) var(--card-gap); margin:0; padding:0; list-style:none; }
+  .catalog-grid > li { min-width:0; }
+  .catalog-more { margin-top:var(--space-6); text-align:center; }
+  @container catalog-results (min-width:20rem) { .catalog-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @container catalog-results (min-width:40rem) { .catalog-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media(min-width:1024px) {
+    .catalog-results {
+      --catalog-photo-width:calc(clamp(16rem,calc(100svh - 28rem),25rem) * .75);
+      --catalog-column-gap:clamp(3rem,4vw,4.5rem);
+    }
+    /* Desktop rules take precedence over the mobile/tablet container queries. */
+    .catalog-results .catalog-grid {
+      grid-template-columns:repeat(3,minmax(0,1fr));
+      column-gap:var(--catalog-column-gap);
+      max-inline-size:calc(var(--catalog-photo-width) * 3 + var(--catalog-column-gap) * 2);
+    }
+  }
+  @media(min-width:1408px) {
+    .catalog-results {
+      --catalog-desktop-width:min(calc(100vw - 4rem),calc(var(--catalog-photo-width) * 4 + 13.5rem));
+      --catalog-column-gap:clamp(3rem,calc((var(--catalog-desktop-width) - var(--catalog-photo-width) * 4) / 3),4.5rem);
+      inline-size:var(--catalog-desktop-width);
+      margin-inline:calc((100% - var(--catalog-desktop-width)) / 2);
+    }
+    .catalog-results .catalog-grid { grid-template-columns:repeat(4,minmax(0,1fr)); max-inline-size:none; }
+  }
+</style>
+<script>import '@/lib/catalog/catalog.client';</script>

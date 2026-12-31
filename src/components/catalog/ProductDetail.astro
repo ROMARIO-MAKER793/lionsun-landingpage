@@ -1,0 +1,57 @@
+---
+import type {ImageMetadata} from 'astro';
+import type {RoutableProduct} from '@/lib/catalog/queries';
+import {getDerivedSizes,type PublishedProduct} from '@/lib/catalog/schema';
+import {getWhatsAppLink} from '@/config/contact';
+import Container from '@/components/common/Container.astro';
+import ActionLink from '@/components/ui/ActionLink.astro';
+import ProductGallery from './ProductGallery.astro';
+import ProductCard from './ProductCard.astro';
+interface Props {product:RoutableProduct;images:ImageMetadata[];related:{product:PublishedProduct;image:ImageMetadata}[];url:string;development:boolean}
+const {product,images,related,url,development}=Astro.props;
+const audiences={varon:'Varón',dama:'Dama',ninos:'Niños'};
+const sizes=getDerivedSizes(product.audience);
+const retired=product.status==='retired';
+const inquiry=retired?getWhatsAppLink():getWhatsAppLink({kind:'product',name:product.name,code:product.code,url});
+---
+<section class="product-detail" aria-labelledby="product-title" data-product-detail>
+  <Container>
+    <a class="catalog-return" href={`/catalogo?publico=${product.audience}`} data-return-catalog>Volver al catálogo</a>
+    <div class="product-editorial">
+      <ProductGallery images={images} references={product.images} name={product.name} />
+      <div class="product-information">
+        <p class="product-audience">Colección {audiences[product.audience]}</p>
+        <h1 id="product-title">{product.name}</h1>
+        <p class="product-fabric">{product.fabric==='felpa'?'Felpa':'Delgado'} · {product.type==='talonera'?'Talonera':'Tobillera'}</p>
+        <p class="product-code">Código: <strong>{product.code}</strong></p>
+        {retired&&<p class="product-retired" role="note">Este modelo ya no forma parte de nuestro catálogo actual. Descubre las alternativas disponibles.</p>}
+        <h2 class="product-label">{product.presentation==='basico'?'Colores disponibles':'Colores del conjunto'}</h2>
+        <ul class="product-colors">{product.colors.map(color=><li><span class="detail-swatch" aria-hidden="true">{color.swatches.map(swatch=><span style={{background:swatch}} />)}</span>{color.label}</li>)}</ul>
+        {sizes.length>0&&<div class="product-sizes"><h2 class="product-label">Tallas informativas</h2><p>{sizes.join(' · ')}</p></div>}
+        <p class="product-description">{product.description}</p>
+        {development&&<p class="product-development-note">Modelo de simulación · Tonos y datos pendientes de confirmación.</p>}
+        <ActionLink href={inquiry} label={retired?'Consultar a LIONSUN':'Consultar por WhatsApp'} target="_blank" class="product-inquiry" aria-label={`${retired?'Consultar a LIONSUN':'Consultar por WhatsApp'} (enlace externo)`} />
+      </div>
+    </div>
+    {related.length>0&&<section class="product-related" aria-labelledby="related-title"><p class="text-eyebrow">Descubre más</p><h2 id="related-title">También puede interesarte.</h2><ul class="related-track" data-related-track tabindex="0" aria-label="Productos relacionados">{related.map(item=><li><ProductCard product={item.product} image={item.image} detailHref={`/catalogo/${item.product.slug}`} /></li>)}</ul><div class="related-controls" data-related-controls hidden><button type="button" data-related-prev>Anterior</button><button type="button" data-related-next>Siguiente</button></div></section>}
+  </Container>
+</section>
+<style>
+ .product-detail{background:var(--color-canvas);padding-block:var(--space-6) var(--space-8);color:var(--color-ink)}.catalog-return{display:inline-flex;align-items:center;min-height:44px;color:var(--color-steel);text-decoration:underline;text-underline-offset:4px;margin-bottom:16px}.product-editorial{display:grid;gap:24px;min-width:0}.product-information{min-width:0;align-self:center}.product-audience{text-transform:uppercase;letter-spacing:.18em;color:var(--color-steel);font-size:.875rem;font-weight:600;margin:0 0 12px}h1{font-size:var(--text-product);font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.05;letter-spacing:-.03em;overflow-wrap:anywhere;margin:0 0 16px}.product-fabric{color:var(--color-muted);margin:0 0 8px}.product-code{margin:0 0 24px}.product-label{font-size:1rem;line-height:1.4;margin:0 0 12px}.product-colors{display:flex;flex-wrap:wrap;gap:12px 16px;list-style:none;padding:0;margin:0 0 24px}.product-colors li{display:flex;gap:8px;align-items:center;font-size:.875rem}.detail-swatch{display:flex;flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1px solid var(--color-muted);overflow:hidden}.detail-swatch span{flex:1}.product-description{line-height:1.6;margin:20px 0}.product-development-note{font-size:.75rem;color:var(--color-muted)}.product-retired{padding:16px;border-left:3px solid var(--color-steel)}.product-information :global(.product-inquiry){width:100%;background:var(--color-steel);border-color:var(--color-steel)}.product-related{margin-top:48px}.product-related h2{font-size:var(--text-section);font-style:italic;font-weight:800;text-transform:uppercase;line-height:1.1;margin:8px 0 24px}.related-track{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;list-style:none;padding:0 0 8px;margin:0}.related-track>li{min-width:0;scroll-snap-align:start}.related-controls{display:flex;justify-content:flex-end;gap:12px;margin-top:12px}.related-controls button{font:inherit;padding:8px 12px;min-height:44px;color:var(--color-steel);background:transparent;border:1px solid var(--color-steel);cursor:pointer}[hidden]{display:none!important}@media(min-width:768px){.related-track{grid-auto-columns:42%}}@media(min-width:1024px){.product-editorial{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(48px,7vw,100px)}h1{font-size:clamp(2.5rem,3.8vw,3.5rem)}.related-track{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;overflow:visible;gap:24px}}
+</style>
+<script>
+import {storedContext,validContext} from '@/lib/catalog/state';
+const ctx=new URLSearchParams(location.search).get('ctx');
+if(validContext(ctx)){
+ document.querySelectorAll<HTMLAnchorElement>('a[data-product-link]').forEach(link=>{const url=new URL(link.href);url.searchParams.set('ctx',ctx);link.href=url.pathname+url.search;});
+ const back=document.querySelector<HTMLAnchorElement>('[data-return-catalog]');
+ const snapshot=storedContext(ctx);if(back&&snapshot)back.href=snapshot.url+(snapshot.url.includes('?')?'&':'?')+'ctx='+encodeURIComponent(ctx);
+}
+const track=document.querySelector<HTMLElement>('[data-related-track]');
+if(track){
+ const controls=document.querySelector<HTMLElement>('[data-related-controls]')!;
+ const prev=document.querySelector<HTMLButtonElement>('[data-related-prev]')!,next=document.querySelector<HTMLButtonElement>('[data-related-next]')!;
+ const update=()=>{controls.hidden=track.scrollWidth<=track.clientWidth+2;prev.disabled=track.scrollLeft<=2;next.disabled=track.scrollLeft>=track.scrollWidth-track.clientWidth-2;};
+ prev.addEventListener('click',()=>track.scrollBy({left:-track.clientWidth*.8,behavior:'auto'}));next.addEventListener('click',()=>track.scrollBy({left:track.clientWidth*.8,behavior:'auto'}));track.addEventListener('scroll',update,{passive:true});new ResizeObserver(update).observe(track);update();
+}
+</script>

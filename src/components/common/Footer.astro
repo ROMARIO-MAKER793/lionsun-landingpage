@@ -4,7 +4,7 @@ import { contact, getWhatsAppLink } from "@/config/contact";
 
 const generalContact = getWhatsAppLink({ kind: "general" });
 const displayNumber = `+${contact.whatsappNumber.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, "$1 $2 $3 $4")}`;
-// Catálogo remains deferred to B06; only existing destinations are exposed.
+// Only existing destinations are exposed.
 const groups = [
   {
     key: "explora",
@@ -21,6 +21,7 @@ const groups = [
     label: "Negocios",
     links: [
       { label: "Venta mayorista", href: "/#mayoristas", external: false },
+      { label: "Catálogo", href: "/catalogo", external: false },
       { label: "Cotizaciones", href: generalContact, external: true },
     ],
   },

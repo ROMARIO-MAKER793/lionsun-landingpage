@@ -4,7 +4,7 @@ interface Props {
   title: string;
   eyebrow?: string;
   description?: string;
-  level?: 2 | 3;
+  level?: 1 | 2 | 3;
   tone?: "light" | "dark";
   class?: string;
 }
@@ -23,12 +23,12 @@ if (!id.trim() || !title.trim()) {
   throw new Error("SectionHeading requires an identifier and a non-empty title.");
 }
 
-const Heading = level === 3 ? "h3" : "h2";
+const Heading = level === 1 ? "h1" : level === 3 ? "h3" : "h2";
 ---
 
 <div class:list={["section-heading", className]} data-tone={tone}>
   {eyebrow && <p class="section-heading__eyebrow text-eyebrow">{eyebrow}</p>}
-  <Heading id={id} class="section-heading__title text-section">{title}</Heading>
+  <Heading id={id} class="section-heading__title text-section">{Astro.slots.has("title") ? <slot name="title" /> : title}</Heading>
   {description && <p class="section-heading__description text-body">{description}</p>}
 </div>
 

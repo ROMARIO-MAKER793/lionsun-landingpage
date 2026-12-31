@@ -1,0 +1,51 @@
+---
+import type { ImageMetadata } from 'astro';
+import type { DraftProduct, PublishedProduct } from '@/lib/catalog/schema';
+import ResponsiveImage from '@/components/media/ResponsiveImage.astro';
+import ColorSwatches from './ColorSwatches.astro';
+interface Props {
+  product: PublishedProduct | Required<DraftProduct>;
+  image: ImageMetadata;
+  /** Supplied only once the corresponding detail route exists. */
+  detailHref?: string;
+}
+const { product, image, detailHref } = Astro.props;
+const Surface = detailHref ? 'a' : 'article';
+const audienceNames = {varon:'Varón', dama:'Dama', ninos:'Niños'} as const;
+const colorMeaning = product.status === 'draft' ? 'Colores de referencia, tonos provisionales' : product.presentation === 'basico' ? 'Colores disponibles' : product.presentation === 'diseno' ? 'Combinaciones del conjunto' : 'Colores del conjunto';
+const titleId = `catalog-product-${product.slug}`;
+---
+<Surface class="catalog-card" href={detailHref} aria-labelledby={titleId} data-product-code={product.code} data-product-link={detailHref?true:undefined}>
+  <ResponsiveImage src={image} alt={product.images[0].alt} use="card" sizes="(min-width:1024px) 30vw, (min-width:360px) 45vw, 100vw" />
+  <div class="catalog-card-copy">
+    <h2 id={titleId}><span class="catalog-card-name">{product.name}</span></h2>
+    <div class="catalog-card-details">
+      <p class="catalog-card-meta">{audienceNames[product.audience]} · {product.fabric === 'felpa' ? 'Felpa' : 'Delgado'}</p>
+    </div>
+    <p class="sr-only">{colorMeaning}</p>
+    <ColorSwatches colors={product.colors} label={colorMeaning} />
+    {detailHref ? <span class="catalog-card-cta" aria-hidden="true">Ver producto</span> : import.meta.env.DEV && <button class="catalog-card-cta" type="button" disabled>Ver producto</button>}
+  </div>
+</Surface>
+<style>
+  .catalog-card { display:block; min-width:0; color:var(--color-ink); text-decoration:none; border-radius:var(--radius-photo); }
+  .catalog-card :global(.media-frame) { background:var(--color-ivory); }
+  .catalog-card-copy { --catalog-name-inset:calc(var(--text-card) * .2 + var(--space-2)); padding-block:var(--space-2); }
+  h2 { display:flex; align-items:baseline; gap:var(--space-2); font-size:var(--text-card); line-height:1.25; font-weight:800; font-style:italic; margin:0; overflow-wrap:anywhere; }
+  h2::before { content:''; flex:0 0 .2em; height:.8em; background:var(--color-steel); transform:skew(-22deg); }
+  .catalog-card-details { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-1) var(--space-3); margin-top:var(--space-2); margin-inline-start:var(--catalog-name-inset); }
+  .catalog-card-meta { font-size:var(--text-meta); line-height:1.4; margin:0; overflow-wrap:anywhere; }
+  .catalog-card-copy :global(.color-swatches) { margin-top:var(--space-2); margin-inline-start:var(--catalog-name-inset); }
+  .catalog-card-cta { display:flex; align-items:center; justify-content:center; box-sizing:border-box; width:100%; max-width:none; min-height:var(--target-size); margin-top:var(--space-2); padding:var(--space-2) var(--space-3); border:1px solid color-mix(in srgb,var(--color-steel) 45%,transparent); border-radius:2px; background:color-mix(in srgb,var(--color-steel) 8%,var(--color-canvas)); color:var(--color-steel); font:inherit; font-size:.875rem; font-weight:600; line-height:1.25; letter-spacing:.025em; text-align:center; transition:background-color 180ms var(--ease-standard),color 180ms var(--ease-standard),border-color 180ms var(--ease-standard); }
+  a.catalog-card:focus-visible .catalog-card-cta { background:var(--color-steel); border-color:var(--color-steel); color:var(--color-white); }
+  a.catalog-card:focus-visible { outline:2px solid var(--color-steel); outline-offset:var(--space-1); }
+  @media(max-width:767px) {
+    h2 { min-block-size:2.5em; align-items:flex-start; }
+    h2::before { margin-block-start:.2em; }
+    .catalog-card-name { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; min-inline-size:0; max-block-size:2.5em; overflow:hidden; }
+  }
+  @media(min-width:1024px) and (hover:hover) and (pointer:fine) {
+    .catalog-card-cta:hover,a.catalog-card:hover .catalog-card-cta { background:var(--color-steel); border-color:var(--color-steel); color:var(--color-white); }
+  }
+  @media(prefers-reduced-motion:reduce) { .catalog-card-cta { transition:none; } }
+</style>

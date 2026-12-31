@@ -1,0 +1,26 @@
+{
+  "code": "TA1B",
+  "slug": "talonera-clasica-ta1b-provisional",
+  "name": "Talonera clásica",
+  "audience": "varon",
+  "type": "talonera",
+  "fabric": "felpa",
+  "presentation": "basico",
+  "colors": [
+    { "label": "Blanco", "swatches": ["#FFFFFF"] },
+    { "label": "Plomo", "swatches": ["#A8A8A8"] },
+    { "label": "Negro", "swatches": ["#161616"] },
+    { "label": "Azul noche", "swatches": ["#102238"] },
+    { "label": "Charcoal", "swatches": ["#383B3E"] },
+    { "label": "Acero", "swatches": ["#77838B"] }
+  ],
+  "description": "Producto de prueba para revisión visual. Código, descripción y tonos pendientes de confirmación del Product Owner.",
+  "images": [
+    {
+      "src": "01-principal.webp",
+      "alt": "Medias taloneras LIONSUN blancas de felpa, fotografiadas de perfil en ambos pies."
+    }
+  ],
+  "status": "draft",
+  "order": 0
+}
