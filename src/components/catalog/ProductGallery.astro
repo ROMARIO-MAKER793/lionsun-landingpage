@@ -7,18 +7,40 @@ const {images,references,name}=Astro.props;
 ---
 <section class="product-gallery" data-product-gallery aria-label={`Fotografías de ${name}`}>
   <div class="gallery-main">{images.map((image,i)=><div class="gallery-photo" data-gallery-photo data-index={i}>
-    <ResponsiveImage src={image} alt={references[i].alt} use="detail" critical={i===0} sizes="(min-width:1024px) 45vw, 100vw" />
+    <ResponsiveImage src={image} alt={references[i].alt} use="detail" critical={i===0} sizes="(min-width:1024px) 464px, (min-width:768px) 448px, (min-width:360px) 320px, 100vw" />
     <button type="button" class="gallery-enlarge" data-open-viewer data-full-src={image.src} data-alt={references[i].alt} aria-label={`Ampliar fotografía de ${name}`} hidden><span>Ampliar imagen</span></button>
   </div>)}</div>
   {images.length>1 && <div class="gallery-navigation" data-gallery-navigation hidden><button type="button" data-gallery-prev>Anterior</button>{images.map((_,i)=><button type="button" data-gallery-index={i} aria-label={`Fotografía ${i+1}`} aria-pressed={i===0}>{i+1}</button>)}<button type="button" data-gallery-next>Siguiente</button></div>}
   <dialog class="photo-viewer" data-photo-viewer aria-labelledby="photo-viewer-title">
     <h2 id="photo-viewer-title" class="sr-only">Fotografía ampliada de {name}</h2>
-    <button type="button" class="viewer-close" data-close-viewer>Cerrar imagen</button>
-    <img data-viewer-image alt="" />
+    <button type="button" class="viewer-close" data-close-viewer><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>Cerrar imagen</button>
+    <div class="viewer-stage"><img data-viewer-image alt="" /></div>
   </dialog>
 </section>
 <style>
- .product-gallery{min-width:0}.gallery-photo{position:relative}.gallery-photo :global(.media-frame){background:var(--color-ivory)}.gallery-enlarge{position:absolute;inset:0;width:100%;border:0;background:transparent;cursor:zoom-in;color:var(--color-ink)}.gallery-enlarge span{position:absolute;bottom:12px;right:12px;background:var(--color-canvas);padding:8px 12px;font:600 .875rem var(--font-body);border:1px solid var(--color-line)}.gallery-navigation{display:flex;justify-content:center;gap:8px;margin-top:12px}.gallery-navigation button,.viewer-close{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--color-steel);background:var(--color-canvas);color:var(--color-ink);cursor:pointer}.gallery-navigation [aria-pressed=true]{background:var(--color-steel);color:white}.gallery-navigation button:disabled{opacity:.5}.photo-viewer{box-sizing:border-box;max-width:96vw;width:70rem;max-height:96svh;background:var(--color-canvas);border:0;padding:56px 12px 12px;overflow:auto}.photo-viewer::backdrop{background:rgb(17 28 48 / .8)}.photo-viewer img{display:block;width:100%;height:calc(90svh - 68px);object-fit:contain}.viewer-close{position:absolute;top:8px;right:12px}.gallery-main{touch-action:pan-y pinch-zoom}[hidden]{display:none!important}
+ .product-gallery{min-width:0}
+ .gallery-photo{position:relative;max-inline-size:20rem;margin-inline:auto}
+ .gallery-photo :global(.media-frame){background:var(--color-ivory)}
+ .gallery-enlarge{position:absolute;bottom:12px;right:12px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid #9DAFBC;border-radius:999px;background:#E0E9EE;color:var(--color-ink);font:600 .875rem var(--font-body);cursor:zoom-in;transition:background-color 180ms var(--ease-standard),border-color 180ms var(--ease-standard)}
+ .gallery-navigation{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
+ .gallery-navigation button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid var(--color-steel);background:var(--color-canvas);color:var(--color-ink);cursor:pointer}
+ .gallery-navigation [aria-pressed=true]{background:var(--color-steel);color:white}
+ .gallery-navigation button:disabled{opacity:.5}
+ .photo-viewer{position:fixed;inset:0;box-sizing:border-box;width:100%;max-width:none;height:100%;max-height:none;margin:0;border:0;padding:max(76px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(76px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:transparent;color:white;overflow:hidden;overscroll-behavior:contain}
+ .photo-viewer[open]{display:grid;place-items:center}
+ .photo-viewer::backdrop{background:rgb(8 14 24 / .88)}
+ .viewer-stage{display:flex;align-items:center;justify-content:center;width:100%;height:100%;min-height:0;pointer-events:none}
+ .photo-viewer img{display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;pointer-events:auto;border-radius:4px}
+ .viewer-close{position:absolute;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border:1px solid #DAA2A5;border-radius:999px;background:#93343A;color:white;font:600 .875rem var(--font-body);cursor:pointer;transition:background-color 180ms var(--ease-standard),border-color 180ms var(--ease-standard)}
+ .viewer-close svg{width:18px;height:18px;flex:none}
+ .viewer-close:focus-visible{outline:2px solid white;outline-offset:3px}
+ .gallery-enlarge:focus-visible{outline:2px solid var(--color-steel);outline-offset:3px}
+ .gallery-main{touch-action:pan-y pinch-zoom}
+ [hidden]{display:none!important}
+ @media(min-width:768px){.gallery-photo{max-inline-size:28rem}}
+ @media(min-width:1024px){.gallery-photo{max-inline-size:min(100%,clamp(20rem,calc((100svh - 16rem) * .8),29rem))}.gallery-enlarge{bottom:24px;right:24px}}
+ @media(hover:hover) and (pointer:fine){.gallery-enlarge:hover{background:#CCDCE5;border-color:var(--color-steel)}.viewer-close:hover{background:#7E2931;border-color:white}}
+ @media(prefers-reduced-motion:reduce){.gallery-enlarge,.viewer-close{transition:none}}
 </style>
 <script>
 const gallery=document.querySelector<HTMLElement>('[data-product-gallery]');
@@ -30,20 +52,29 @@ if(gallery){
  const prev=gallery.querySelector<HTMLButtonElement>('[data-gallery-prev]');
  const next=gallery.querySelector<HTMLButtonElement>('[data-gallery-next]');
  const indices=Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-index]'));
- let active=0,overflow='',returnFocus:HTMLElement|undefined;
+ let active=0,overflow='',rootOverflow='',bodyPadding='',returnFocus:HTMLElement|undefined;
  const select=(index:number)=>{active=Math.max(0,Math.min(photos.length-1,index));photos.forEach((p,i)=>p.hidden=i!==active);indices.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));if(prev)prev.disabled=active===0;if(next)next.disabled=active===photos.length-1;};
  select(0);openers.forEach((opener,i)=>{
   opener.hidden=false;
   const img=photos[i].querySelector<HTMLImageElement>('[data-media-primary]')!;
   const failed=()=>{opener.disabled=true;opener.hidden=true;};
   img.addEventListener('error',failed);if(img.complete&&img.naturalWidth===0)failed();
-  opener.addEventListener('click',()=>{if(!img.naturalWidth)return;returnFocus=opener;viewer.src=opener.dataset.fullSrc!;viewer.alt=opener.dataset.alt!;overflow=document.body.style.overflow;document.body.style.overflow='hidden';dialog.showModal();dialog.querySelector<HTMLButtonElement>('[data-close-viewer]')!.focus();});
+  opener.addEventListener('click',()=>{
+   if(!img.naturalWidth||dialog.open)return;
+   returnFocus=opener;viewer.src=opener.dataset.fullSrc!;viewer.alt=opener.dataset.alt!;
+   dialog.showModal();
+   overflow=document.body.style.overflow;rootOverflow=document.documentElement.style.overflow;bodyPadding=document.body.style.paddingRight;
+   const scrollbar=Math.max(0,innerWidth-document.documentElement.clientWidth);
+   if(scrollbar)document.body.style.paddingRight=`${parseFloat(getComputedStyle(document.body).paddingRight)+scrollbar}px`;
+   document.body.style.overflow='hidden';document.documentElement.style.overflow='hidden';
+   dialog.querySelector<HTMLButtonElement>('[data-close-viewer]')!.focus({preventScroll:true});
+  });
  });
  gallery.querySelector('[data-close-viewer]')!.addEventListener('click',()=>dialog.close());
- dialog.addEventListener('close',()=>{document.body.style.overflow=overflow;returnFocus?.focus({preventScroll:true});});
+ dialog.addEventListener('close',()=>{document.body.style.overflow=overflow;document.documentElement.style.overflow=rootOverflow;document.body.style.paddingRight=bodyPadding;returnFocus?.focus({preventScroll:true});});
  // The image viewer has a single interactive control: keep Tab/Shift+Tab on it.
  dialog.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();dialog.querySelector<HTMLButtonElement>('[data-close-viewer]')!.focus();}});
- dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
  if(photos.length>1){gallery.querySelector<HTMLElement>('[data-gallery-navigation]')!.hidden=false;prev?.addEventListener('click',()=>select(active-1));next?.addEventListener('click',()=>select(active+1));indices.forEach((b,i)=>b.addEventListener('click',()=>select(i)));let start:{x:number;y:number}|undefined;gallery.querySelector('.gallery-main')!.addEventListener('touchstart',event=>{const e=event as TouchEvent;start={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});gallery.querySelector('.gallery-main')!.addEventListener('touchend',event=>{const e=event as TouchEvent;if(start){const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)select(active+(dx<0?1:-1));start=undefined;}},{passive:true});}
 }
 </script>

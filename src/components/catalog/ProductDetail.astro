@@ -5,6 +5,7 @@ import {getDerivedSizes,type PublishedProduct} from '@/lib/catalog/schema';
 import {getWhatsAppLink} from '@/config/contact';
 import Container from '@/components/common/Container.astro';
 import ActionLink from '@/components/ui/ActionLink.astro';
+import Icon from '@/components/Icon.astro';
 import ProductGallery from './ProductGallery.astro';
 import ProductCard from './ProductCard.astro';
 interface Props {product:RoutableProduct;images:ImageMetadata[];related:{product:PublishedProduct;image:ImageMetadata}[];url:string;development:boolean}
@@ -13,10 +14,12 @@ const audiences={varon:'Varón',dama:'Dama',ninos:'Niños'};
 const sizes=getDerivedSizes(product.audience);
 const retired=product.status==='retired';
 const inquiry=retired?getWhatsAppLink():getWhatsAppLink({kind:'product',name:product.name,code:product.code,url});
+// Provisional detail preview only; commercial data and catalog swatches stay unchanged.
+const previewTones:Record<string,string>=development?{Acero:'#849EAD',Charcoal:'#34383D'}:{};
 ---
 <section class="product-detail" aria-labelledby="product-title" data-product-detail>
   <Container>
-    <a class="catalog-return" href={`/catalogo?publico=${product.audience}`} data-return-catalog>Volver al catálogo</a>
+    <a class="catalog-return" href={`/catalogo?publico=${product.audience}`} data-return-catalog><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m14 6-6 6 6 6" /></svg>Volver al catálogo</a>
     <div class="product-editorial">
       <ProductGallery images={images} references={product.images} name={product.name} />
       <div class="product-information">
@@ -25,19 +28,67 @@ const inquiry=retired?getWhatsAppLink():getWhatsAppLink({kind:'product',name:pro
         <p class="product-fabric">{product.fabric==='felpa'?'Felpa':'Delgado'} · {product.type==='talonera'?'Talonera':'Tobillera'}</p>
         <p class="product-code">Código: <strong>{product.code}</strong></p>
         {retired&&<p class="product-retired" role="note">Este modelo ya no forma parte de nuestro catálogo actual. Descubre las alternativas disponibles.</p>}
-        <h2 class="product-label">{product.presentation==='basico'?'Colores disponibles':'Colores del conjunto'}</h2>
-        <ul class="product-colors">{product.colors.map(color=><li><span class="detail-swatch" aria-hidden="true">{color.swatches.map(swatch=><span style={{background:swatch}} />)}</span>{color.label}</li>)}</ul>
+        <h2 class="product-label product-colors-label">{product.presentation==='basico'?'Colores disponibles':'Colores del conjunto'}</h2>
+        <ul class="product-colors">{product.colors.map(color=><li><span class="detail-swatch" aria-hidden="true">{color.swatches.map(swatch=><span style={{background:color.swatches.length===1?(previewTones[color.label]??swatch):swatch}} />)}</span><span>{color.label}</span></li>)}</ul>
         {sizes.length>0&&<div class="product-sizes"><h2 class="product-label">Tallas informativas</h2><p>{sizes.join(' · ')}</p></div>}
         <p class="product-description">{product.description}</p>
         {development&&<p class="product-development-note">Modelo de simulación · Tonos y datos pendientes de confirmación.</p>}
-        <ActionLink href={inquiry} label={retired?'Consultar a LIONSUN':'Consultar por WhatsApp'} target="_blank" class="product-inquiry" aria-label={`${retired?'Consultar a LIONSUN':'Consultar por WhatsApp'} (enlace externo)`} />
+        <ActionLink href={inquiry} label={retired?'Consultar a LIONSUN':'Consultar por WhatsApp'} target="_blank" class="product-inquiry" aria-label={`${retired?'Consultar a LIONSUN':'Consultar por WhatsApp'} (enlace externo)`}><Icon name="whatsapp" slot="icon" /></ActionLink>
       </div>
     </div>
     {related.length>0&&<section class="product-related" aria-labelledby="related-title"><p class="text-eyebrow">Descubre más</p><h2 id="related-title">También puede interesarte.</h2><ul class="related-track" data-related-track tabindex="0" aria-label="Productos relacionados">{related.map(item=><li><ProductCard product={item.product} image={item.image} detailHref={`/catalogo/${item.product.slug}`} /></li>)}</ul><div class="related-controls" data-related-controls hidden><button type="button" data-related-prev>Anterior</button><button type="button" data-related-next>Siguiente</button></div></section>}
   </Container>
 </section>
 <style>
- .product-detail{background:var(--color-canvas);padding-block:var(--space-6) var(--space-8);color:var(--color-ink)}.catalog-return{display:inline-flex;align-items:center;min-height:44px;color:var(--color-steel);text-decoration:underline;text-underline-offset:4px;margin-bottom:16px}.product-editorial{display:grid;gap:24px;min-width:0}.product-information{min-width:0;align-self:center}.product-audience{text-transform:uppercase;letter-spacing:.18em;color:var(--color-steel);font-size:.875rem;font-weight:600;margin:0 0 12px}h1{font-size:var(--text-product);font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.05;letter-spacing:-.03em;overflow-wrap:anywhere;margin:0 0 16px}.product-fabric{color:var(--color-muted);margin:0 0 8px}.product-code{margin:0 0 24px}.product-label{font-size:1rem;line-height:1.4;margin:0 0 12px}.product-colors{display:flex;flex-wrap:wrap;gap:12px 16px;list-style:none;padding:0;margin:0 0 24px}.product-colors li{display:flex;gap:8px;align-items:center;font-size:.875rem}.detail-swatch{display:flex;flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1px solid var(--color-muted);overflow:hidden}.detail-swatch span{flex:1}.product-description{line-height:1.6;margin:20px 0}.product-development-note{font-size:.75rem;color:var(--color-muted)}.product-retired{padding:16px;border-left:3px solid var(--color-steel)}.product-information :global(.product-inquiry){width:100%;background:var(--color-steel);border-color:var(--color-steel)}.product-related{margin-top:48px}.product-related h2{font-size:var(--text-section);font-style:italic;font-weight:800;text-transform:uppercase;line-height:1.1;margin:8px 0 24px}.related-track{display:grid;grid-auto-flow:column;grid-auto-columns:72%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;list-style:none;padding:0 0 8px;margin:0}.related-track>li{min-width:0;scroll-snap-align:start}.related-controls{display:flex;justify-content:flex-end;gap:12px;margin-top:12px}.related-controls button{font:inherit;padding:8px 12px;min-height:44px;color:var(--color-steel);background:transparent;border:1px solid var(--color-steel);cursor:pointer}[hidden]{display:none!important}@media(min-width:768px){.related-track{grid-auto-columns:42%}}@media(min-width:1024px){.product-editorial{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(48px,7vw,100px)}h1{font-size:clamp(2.5rem,3.8vw,3.5rem)}.related-track{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;overflow:visible;gap:24px}}
+ .product-detail{background:var(--color-canvas);padding-block:16px 32px;color:var(--color-ink)}
+ .catalog-return{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;margin-bottom:16px;border:1px solid color-mix(in srgb,var(--color-steel) 24%,transparent);border-radius:999px;background:var(--color-ivory);color:var(--color-steel);font-size:.875rem;font-weight:600;text-decoration:none;transition:background-color 180ms var(--ease-standard),border-color 180ms var(--ease-standard)}
+ .catalog-return svg{width:16px;height:16px;flex:none}
+ .catalog-return:focus-visible{outline:2px solid var(--color-steel);outline-offset:3px}
+ .product-editorial{display:grid;gap:16px;min-width:0}
+ .product-information{min-width:0;align-self:start}
+ .product-audience{text-transform:uppercase;letter-spacing:.18em;color:var(--color-steel);font-size:.875rem;font-weight:600;margin:0 0 8px}
+ h1{font-size:var(--text-product);font-weight:800;font-style:italic;text-transform:uppercase;line-height:1.05;letter-spacing:-.03em;overflow-wrap:anywhere;margin:0 0 12px}
+ .product-fabric{color:var(--color-muted);margin:0 0 8px}
+ .product-code{margin:0 0 20px}
+ .product-label{font-size:1rem;line-height:1.4;margin:0 0 12px}
+ .product-colors-label{text-align:center}
+ .product-colors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px;list-style:none;padding:0;margin:0 0 20px}
+ .product-colors li{display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:start;min-width:0;font-size:.875rem;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+ .detail-swatch{display:flex;flex:none;width:26px;height:26px;border-radius:50%;border:1px solid color-mix(in srgb,var(--color-muted) 60%,transparent);overflow:hidden}
+ .detail-swatch span{flex:1}
+ .product-description{line-height:1.6;margin:16px 0}
+ .product-development-note{font-size:.75rem;line-height:1.5;color:var(--color-muted);margin:0 0 16px}
+ .product-retired{padding:16px;border-left:3px solid var(--color-steel)}
+ .product-information :global(.product-inquiry){--action-background:#087A36;--action-border:#087A36;--action-hover-background:#06612B;--action-hover-border:#06612B;--action-foreground:#fff;--action-hover-foreground:#fff;width:100%;min-height:48px;border-radius:8px}
+ .product-information :global(.product-inquiry:focus-visible){outline:2px solid #06612B;outline-offset:3px}
+ .product-related{margin-top:32px;min-width:0}
+ .product-related h2{font-size:var(--text-section);font-style:italic;font-weight:800;text-transform:uppercase;line-height:1.1;margin:8px 0 20px}
+ .related-track{display:grid;position:relative;grid-auto-flow:column;grid-auto-columns:72%;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;list-style:none;padding:0 0 8px;margin:0}
+ .related-track>li{min-width:0;scroll-snap-align:start}
+ /* Keep absolute accessible labels inside their card and the carousel's clipping area. */
+ .related-track :global(.catalog-card){position:relative;height:100%;display:flex;flex-direction:column}
+ .related-track :global(.catalog-card-copy){display:grid;grid-template-rows:auto auto auto 1fr;gap:8px;flex:1}
+ .related-track :global(.catalog-card h2){min-block-size:2.5em;align-items:flex-start}
+ .related-track :global(.catalog-card h2::before){margin-block-start:.2em}
+ .related-track :global(.catalog-card-name){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-block-size:2.5em;overflow:hidden}
+ .related-track :global(.catalog-card-details),.related-track :global(.color-swatches),.related-track :global(.catalog-card-cta){margin-top:0}
+ .related-track :global(.catalog-card-cta){align-self:end}
+ .related-controls{display:flex;justify-content:flex-end;gap:12px;margin-top:12px}
+ .related-controls button{font:inherit;padding:8px 12px;min-height:44px;color:var(--color-steel);background:transparent;border:1px solid var(--color-steel);cursor:pointer}
+ [hidden]{display:none!important}
+ @media(hover:hover) and (pointer:fine){.catalog-return:hover{background:color-mix(in srgb,var(--color-steel) 12%,var(--color-canvas));border-color:var(--color-steel)}}
+ @media(min-width:768px){.related-track{grid-auto-columns:42%}}
+ @media(max-width:767px){.related-controls{justify-content:center}}
+ @media(min-width:1024px){
+  .product-editorial{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(48px,7vw,100px)}
+  .product-information{padding-top:12px}
+  h1{font-size:clamp(2.5rem,3.8vw,3.5rem)}
+  .related-track{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;overflow:visible;gap:24px}
+  .related-track :global(.catalog-card){inline-size:100%;max-inline-size:18rem;margin-inline:auto}
+  .related-track :global(.catalog-card-copy){gap:6px}
+ }
+ @media(min-width:1280px){.product-colors{grid-template-columns:repeat(6,minmax(0,1fr))}}
+ @media(prefers-reduced-motion:reduce){.catalog-return{transition:none}}
 </style>
 <script>
 import {storedContext,validContext} from '@/lib/catalog/state';
